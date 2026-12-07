@@ -94,7 +94,7 @@
 
   .step {
     position: relative;
-    width: 880px;
+    width: 1000px; /* passt in den 1024er Rahmen von impress.js */
     box-sizing: border-box;
     transition: opacity .8s ease;
   }
@@ -232,7 +232,7 @@
 
   /* ---------- Karten ---------- */
   .karte {
-    width: 880px; background: var(--bg-card); border-radius: 18px;
+    box-sizing: border-box; width: 100%; background: var(--bg-card); border-radius: 18px;
     box-shadow: var(--shadow); padding: 34px 40px 36px;
     display: grid; grid-template-columns: 150px 1fr; gap: 10px 32px;
   }
@@ -267,7 +267,7 @@
     white-space: pre-wrap; }
 
   /* ---------- Textseiten ---------- */
-  .seite { width: 940px; background: var(--bg-card); border-radius: 18px;
+  .seite { box-sizing: border-box; width: 100%; background: var(--bg-card); border-radius: 18px;
     box-shadow: var(--shadow); padding: 38px 44px 40px; }
   .seite h2 { font-size: 36px; color: var(--navy); margin-top: 6px; }
   .seite .lead { font-size: 20px; margin-top: 14px; max-width: 60ch; }
@@ -330,7 +330,7 @@
 
 <p class="fallback-note">Die Zoom-Darstellung konnte nicht geladen werden. Die Inhalte folgen hier als einfache Seite.</p>
 
-<div id="impress" data-transition-duration="1100" data-width="1024" data-height="768" data-min-scale="0" data-max-scale="3">
+<div id="impress" data-transition-duration="1100" data-width="1024" data-height="840" data-min-scale="0" data-max-scale="3">
 
   <!-- 1 Titel -->
   <section id="titel" class="step" data-x="0" data-y="-3000" data-scale="2" data-rotate="-3">
