@@ -138,6 +138,7 @@
 
   /* ---------- Titel ---------- */
   #titel { width: 980px; padding: 20px 0; cursor: pointer; }
+  #was-ist-ein-skill { cursor: pointer; }
   #titel h1 { font-size: 56px; font-weight: 700; color: var(--navy); letter-spacing: -.01em; }
   #titel h1 span { color: var(--orange); }
   #titel .sub { font-size: 21px; margin-top: 14px; max-width: 46ch; color: var(--ink); }
@@ -935,6 +936,21 @@ Changelog:
   });
   titel.addEventListener('keydown', function (ev) {
     if (ev.key === 'Enter') { ev.preventDefault(); api.goto('was-ist-ein-skill'); }
+  });
+
+  // Klick auf die Seite „Was ist ein Skill?“ führt weiter zur Landkarte
+  var skillSeite = document.getElementById('was-ist-ein-skill');
+  skillSeite.setAttribute('role', 'button');
+  skillSeite.setAttribute('tabindex', '0');
+  skillSeite.setAttribute('aria-label', 'Weiter zur Landkarte');
+  skillSeite.addEventListener('click', function (ev) {
+    if (ev.target.closest('a')) return;
+    if (!skillSeite.classList.contains('active')) return;
+    ev.stopPropagation();
+    api.goto('ueberblick');
+  });
+  skillSeite.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Enter') { ev.preventDefault(); api.goto('ueberblick'); }
   });
 
   var map = {
