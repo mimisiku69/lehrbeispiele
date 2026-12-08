@@ -6,12 +6,12 @@ Interaktive Seiten, mit denen ich in Trainings KI-Grundlagen greifbar mache. Die
 
 | Seite | Worum es geht |
 |---|---|
-| [Das Matroschka-Prinzip der KI](matroschka-prinzip-ki.html) | Wie KI, Machine Learning, Deep Learning und Generative KI ineinanderstecken. Ein Zoom-Rundgang durch die Begriffe, mit ihrer Herkunft. |
-| [Overfitting und Underfitting](overfitting-regler.html) | Ein Schieberegler verändert die Komplexität eines Modells. Man sieht, wann es zu einfach ist, gut verallgemeinert oder nur auswendig lernt. |
-| [Fehlermatrix](fehlermatrix-regler.html) | Ein Spam-Filter mit einstellbarer Schwelle. Fehlalarme und übersehene Fälle hängen sichtbar voneinander ab. |
-| [Wortwolke: Welches Sprichwort wird gesucht?](wortwolke-sprichwort.html) | Ein Rätsel zum Einstieg: Jede Verbindung trägt eine Wahrscheinlichkeit. Wer immer den höchsten Wert wählt, findet das Sprichwort. So schreibt ein Sprachmodell Wort für Wort weiter, ohne zu verstehen. |
-| [Das selbstlernende Skill-Betriebssystem](skill-betriebssystem.html) | Meine eigene Skill-Architektur für die Arbeit mit KI-Agenten: Ebenen, gemeinsamer Bauplan und ein eigenes Gedächtnis je Skill, das Fehler nicht zweimal passieren lässt. Ein Zoom-Rundgang mit impress.js. |
 | [Langdock im Rundgang](langdock-rundgang/) | Die KI-Plattform Langdock als Flughafen: Idee, Tarife, Sicherheit, Vergleich mit ChatGPT, Copilot, Claude und Gemini, Administration und Start-Checkliste. Stand Dezember 2026, mit Quellen. Als [PDF](langdock-rundgang/langdock-rundgang.pdf). |
+| [Wortwolke: Welches Sprichwort wird gesucht?](wortwolke-sprichwort.html) | Ein Rätsel zum Einstieg: Jede Verbindung trägt eine Wahrscheinlichkeit. Wer immer den höchsten Wert wählt, findet das Sprichwort. So schreibt ein Sprachmodell Wort für Wort weiter, ohne zu verstehen. |
+| [Das Matroschka-Prinzip der KI](matroschka-prinzip-ki.html) | Wie KI, Machine Learning, Deep Learning und Generative KI ineinanderstecken. Ein Zoom-Rundgang durch die Begriffe, mit ihrer Herkunft. |
+| [Das selbstlernende Skill-Betriebssystem](skill-betriebssystem.html) | Meine eigene Skill-Architektur für die Arbeit mit KI-Agenten: Ebenen, gemeinsamer Bauplan und ein eigenes Gedächtnis je Skill, das Fehler nicht zweimal passieren lässt. Ein Zoom-Rundgang mit impress.js. |
+| [Fehlermatrix](fehlermatrix-regler.html) | Ein Spam-Filter mit einstellbarer Schwelle. Fehlalarme und übersehene Fälle hängen sichtbar voneinander ab. |
+| [Overfitting und Underfitting](overfitting-regler.html) | Ein Schieberegler verändert die Komplexität eines Modells. Man sieht, wann es zu einfach ist, gut verallgemeinert oder nur auswendig lernt. |
 
 ## Wie die Seiten gebaut sind
 
