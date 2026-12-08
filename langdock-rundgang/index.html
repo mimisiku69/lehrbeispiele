@@ -1,0 +1,1840 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Langdock: Rundgang</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Arimo:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* =====================================================================
+   Vorlage Zoom-Rundgang (Skill zoom-praesentation, Betriebsart Rundgang)
+   Farben: Grundtokens in :root, je Bild ein eigener Block body.bild-…
+   Inhalte stehen NICHT hier, sondern im Skript ganz oben unter INHALTE.
+   ===================================================================== */
+:root{
+  --leit:#1B3A5F;          /* Navy, Leitfarbe KI Academy */
+  --akzent:#F08223;        /* CI-Orange: nur Flächen, Linien, große Zahlen */
+  --akzent-text:#A64B0C;   /* dunkles Orange für Text (Kontrast >= 4,5:1) */
+  --text:#2B2B2B; --text-leise:#555555;
+  --karte:#FFFEFB; --linie:#DDD8CE;
+  --blau:#DCE5F2; --gruen:#E4EEDC; --orange:#FCE4D2; --gelb:#FFF1C7; --grau:#EEECE7;
+  --grund:#F2F2F2;
+  --kopf-schrift: "Arimo", Arial, "Liberation Sans", sans-serif;
+  --text-schrift: "Arimo", Arial, "Liberation Sans", sans-serif;
+  --hand: "Bradley Hand", "Chalkboard SE", "Marker Felt", "Segoe Print", "Comic Sans MS", var(--text-schrift);
+  --hud: 56px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--grund);color:var(--text);font-family:var(--text-schrift)}
+#buehne{position:fixed;left:0;top:0;right:0;bottom:var(--hud);overflow:hidden;cursor:grab;touch-action:none}
+#buehne.zieht{cursor:grabbing}
+#welt{position:absolute;left:0;top:0;transform-origin:0 0;transition:opacity .2s}
+
+/* ---------- Das Ganze und die Bereiche ---------- */
+.ganzes-titel{position:absolute;left:0;text-align:center;font-family:var(--kopf-schrift);color:var(--leit);pointer-events:none}
+.ganzes-titel .gross{font-size:520px;line-height:1;font-weight:700}
+.ganzes-titel .klein{font-size:190px;font-style:italic;color:var(--text-leise);margin-top:54px}
+.bereich{position:absolute;background:var(--flaeche);border-radius:10px;cursor:pointer}
+.bereich-kopf{position:absolute;left:200px;top:80px;right:200px;display:flex;flex-wrap:wrap;align-items:baseline;gap:14px 60px}
+.bereich-name{font-family:var(--kopf-schrift);font-size:160px;color:var(--leit);line-height:1;white-space:nowrap}
+.bereich-unter{font-size:58px;color:var(--text-leise);white-space:nowrap}
+.bereich-kapitel{margin-left:auto;font-size:44px;letter-spacing:.14em;text-transform:uppercase;color:var(--text-leise);white-space:nowrap}
+svg.weg{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+
+/* ---------- Station (eine Folie) ---------- */
+.st{position:absolute;width:1600px;height:900px;padding:52px 64px 116px;background:var(--karte);border-radius:6px;
+    box-shadow:0 24px 50px rgba(0,0,0,.14);display:flex;flex-direction:column;cursor:pointer;overflow:hidden}
+.st-ueber{font-size:20px;letter-spacing:.16em;text-transform:uppercase;color:var(--text-leise);margin-bottom:12px}
+.st-titel{font-family:var(--kopf-schrift);font-weight:700;font-size:50px;line-height:1.12;color:var(--leit);margin:0 0 28px}
+.st-titel-zusatz{font-size:.68em;font-weight:600}   /* titelZusatz: kleinere Fortsetzung des Titels in derselben Zeile */
+body.bild-museum .st-titel-zusatz{font-weight:400}
+.st-inhalt{flex:1;min-height:0;display:flex;flex-direction:column;font-size:26px;line-height:1.4}
+.st-marke{position:absolute;left:64px;bottom:36px;display:flex;align-items:center;gap:12px;font-size:18px;color:var(--text-leise);letter-spacing:.06em}
+.st-marke i{font-style:normal;display:inline-flex;align-items:center;justify-content:center;min-width:40px;height:40px;padding:0 8px;border-radius:20px;
+    background:var(--leit);color:#fff;font-weight:700;font-size:18px;letter-spacing:0}
+.st-schild{position:absolute;right:64px;bottom:30px;max-width:760px;font-size:16px;line-height:1.35;color:#444;
+    background:#fff;border:1px solid #cfc9bd;padding:9px 18px 10px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.st-schild b{display:block;font-weight:700;font-size:19px;color:var(--leit)}
+ul{margin:0;padding-left:1.1em} li{margin:0 0 .35em}
+.einleitung{font-size:24px;margin:0 0 20px;color:#444}
+
+/* Platzhalter [so] und Vorschläge {so}; Taste M blendet die Markierung aus */
+.ph{border:2px dashed var(--akzent-text);border-radius:5px;padding:0 .25em;color:#8a3b1c;background:rgba(255,255,255,.7)}
+.vs{background:rgba(252,228,210,.95);border-bottom:3px dotted var(--akzent-text)}
+body.sauber .vs{background:none;border:0}
+body.sauber .ph{border-style:solid;border-color:#ccc;color:inherit}
+
+.f-blau{background:var(--blau)} .f-gruen{background:var(--gruen)} .f-orange{background:var(--orange)} .f-gelb{background:var(--gelb)} .f-grau{background:var(--grau)}
+.f-weiss{background:#fff;border:1px solid var(--linie)}
+
+/* ---------- Typ titel und dank ---------- */
+.titelkarte{flex:1;border:3px double var(--leit);outline:1px solid var(--leit);outline-offset:10px;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;text-align:center;padding:40px 80px}
+.tk-zeile{font-size:22px;letter-spacing:.24em;text-transform:uppercase;color:var(--text-leise)}
+.tk-leitsatz{font-family:var(--kopf-schrift);font-weight:700;font-size:84px;line-height:1.05;color:var(--leit);margin-top:30px}
+.dank .tk-leitsatz{color:var(--akzent-text)}
+.tk-unter{font-style:italic;font-size:38px;color:var(--text-leise);margin-top:18px}
+.tk-deko{width:360px;height:6px;background:var(--akzent);margin:44px 0 38px;border-radius:3px}
+.tk-wer{font-size:30px;font-weight:700;color:var(--leit)}
+.tk-anlass{font-size:22px;color:var(--text-leise);margin-top:8px}
+.tk-datum{font-size:26px;color:var(--akzent-text);font-weight:700;margin-top:18px;letter-spacing:.05em}
+
+/* ---------- Typ agenda: je Bereich eine Karte, Reihenfolge wie im Rundgang ---------- */
+.agenda{flex:1;min-height:0;display:flex;align-items:stretch;gap:0}
+.ag-karte{flex:1;min-width:0;display:flex;flex-direction:column;padding:26px 24px 22px;border-radius:8px;background:var(--flaeche);
+    border-top:10px solid var(--leit);font-size:23px;line-height:1.34}
+.ag-nr{font-size:16px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-leise);line-height:1.5}
+.ag-name{font-family:var(--kopf-schrift);font-weight:700;font-size:40px;color:var(--leit);line-height:1.1;margin:14px 0 18px}
+.ag-frage{font-weight:700;color:var(--akzent-text);margin-bottom:8px}
+.ag-pfeil{flex:0 0 38px;display:flex;align-items:center;justify-content:center;color:var(--leit);font-size:34px}
+
+/* ---------- Typ kernaussage ---------- */
+.kern{flex:1;display:flex;flex-direction:column;justify-content:center;padding:0 60px}
+.kern-satz{font-family:var(--kopf-schrift);font-weight:700;font-size:64px;line-height:1.15;color:var(--leit);margin:0;
+    border-left:14px solid var(--akzent);padding-left:44px}
+.kern-unter{font-size:30px;color:var(--text-leise);margin:30px 0 0 58px}
+.kern ul{margin:30px 0 0 58px;font-size:26px}
+.kern.mit-grafik{justify-content:flex-start;padding-top:6px}
+.kern.mit-grafik .kern-satz{font-size:40px;border-left-width:10px;padding-left:30px}
+.kern.mit-grafik .kern-unter{font-size:22px;margin:12px 0 0 40px}
+.kern-grafik{margin-top:16px}.kern-grafik svg{width:100%;height:auto;display:block}
+
+/* ---------- Typ liste ---------- */
+.liste{flex:1;min-height:0;display:flex;gap:44px}
+.liste-text{flex:1;min-width:0}
+.liste-text ul{font-size:28px}
+ul.merkmale{list-style:none;padding:0}
+ul.merkmale li{margin-bottom:14px;padding-left:18px;border-left:5px solid var(--akzent);line-height:1.3}
+ul.merkmale li b{display:block;color:var(--leit)}
+
+/* ---------- Typ bild (Grafik im Rahmen, zoombar, optional Punkte) ---------- */
+.bildflaeche{flex:1;min-height:0;display:flex;gap:44px;justify-content:center}
+.rahmen{position:relative;margin:0;height:100%;aspect-ratio:16/9;max-width:1000px;flex:0 0 auto;background:#fff;
+    border:14px solid var(--rahmen, var(--leit));padding:18px;box-shadow:0 10px 24px rgba(0,0,0,.2)}
+.bildflaeche:not(.mit-seite) .rahmen{max-width:none}
+.st.aktiv .zoombar{cursor:zoom-in}
+body.detail .st.aktiv .zoombar{cursor:zoom-out}
+.bildbox{position:relative;width:100%;height:100%}
+.bildbox img,.bildbox svg.grafik{width:100%;height:100%;object-fit:contain;display:block}
+.bild-seite{flex:1;min-width:0;font-size:24px}
+.seite-kopf{font-family:var(--kopf-schrift);font-weight:700;font-size:30px;color:var(--leit);margin-bottom:14px}
+.bild-fehlt{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+    background:repeating-linear-gradient(45deg,#f4f2ed 0 22px,#ebe8e1 22px 44px);color:#6b6b6b;font-size:22px;padding:20px}
+.bild-fehlt b{font-size:28px;color:var(--leit)}
+
+/* Punkte in einer Grafik mit Sprechblase (Klick öffnet, Esc schließt) */
+.punkte{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;--s:1;--ab:calc(var(--s)*30px)}
+.punkt{position:absolute;width:calc(var(--s)*48px);height:calc(var(--s)*48px);margin:0;padding:0;transform:translate(-50%,-50%);
+    border-radius:50%;border:calc(var(--s)*3px) solid transparent;background:transparent;cursor:pointer;pointer-events:none}
+.st.aktiv .punkt{pointer-events:auto;border-color:rgba(166,75,12,.45)}
+.st.aktiv .punkt:hover,.st.aktiv .punkt.offen{border-color:var(--akzent-text);background:rgba(240,130,35,.18)}
+.punkt:focus-visible{outline:calc(var(--s)*3px) solid var(--akzent-text);outline-offset:calc(var(--s)*3px)}
+.blase{position:absolute;display:none;width:calc(var(--s)*400px);background:#fff;color:#333;text-align:left;hyphens:auto;-webkit-hyphens:auto;
+    overflow-wrap:break-word;border:calc(var(--s)*2px) solid var(--leit);border-radius:calc(var(--s)*10px);
+    box-shadow:0 calc(var(--s)*10px) calc(var(--s)*26px) rgba(0,0,0,.28);padding:calc(var(--s)*16px) calc(var(--s)*20px);
+    font-size:calc(var(--s)*23px);line-height:1.35;z-index:3}
+.blase.an{display:block;pointer-events:auto;cursor:pointer}
+.blase.links {transform:translate(calc(-100% - var(--ab)),-50%)}
+.blase.rechts{transform:translate(var(--ab),-50%)}
+.blase.oben  {transform:translate(-50%,calc(-100% - var(--ab)))}
+.blase.unten {transform:translate(-50%,var(--ab))}
+.blase-name{display:block;font-weight:700;font-size:calc(var(--s)*26px);line-height:1.15;color:var(--leit)}
+.blase-marke{display:inline-block;margin-top:calc(var(--s)*6px);padding:calc(var(--s)*2px) calc(var(--s)*10px);border-radius:calc(var(--s)*20px);
+    font-size:calc(var(--s)*17px);background:var(--grau);color:#555}
+.blase-text{margin-top:calc(var(--s)*10px)}
+.blase-klein{margin-top:calc(var(--s)*8px);font-size:calc(var(--s)*19px);line-height:1.3;color:#555}
+.blase-klein i{font-style:normal;font-weight:700;color:var(--leit)}
+
+/* ---------- Typ zahlen (zählen beim Ankommen hoch) ---------- */
+.zahlen{flex:1;min-height:0;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:24px;align-content:center}
+.zahl{padding:26px 22px;border-radius:6px;border-top:8px solid var(--akzent);display:flex;flex-direction:column;min-height:300px;min-width:0}
+.zahl .feld{font-size:16px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--leit);opacity:.75;margin-bottom:12px}
+.zahl .wert{font-size:80px;font-weight:700;line-height:1;color:var(--leit);white-space:nowrap}
+.zahl .einheit{font-size:23px;font-weight:700;color:var(--leit);margin-top:8px}
+.wert-zeile{display:flex;align-items:baseline;gap:10px;margin-bottom:10px}
+.wert-einh{font-size:56px;font-weight:700;line-height:1;color:var(--leit);white-space:nowrap}
+.zahl .text{font-size:19px;line-height:1.3;color:#444;margin-top:6px}
+.zahlen.viele .zahl .wert{font-size:56px}
+.fazit{flex:0 0 auto;margin:28px 0 0;font-size:26px;line-height:1.4;border-left:6px solid var(--akzent);padding-left:22px}
+
+/* ---------- Typ optionen (eine davon empfohlen) ---------- */
+.optionen{flex:1;min-height:0;display:flex;gap:26px;align-items:stretch}
+.option{flex:1;min-width:0;padding:24px 26px;border:2px solid var(--linie);background:#fff;border-radius:6px;font-size:22px;line-height:1.35;
+    transition:transform .8s, box-shadow .8s}
+.option.empfohlen{flex:1.3;border:6px solid var(--akzent);background:var(--gruen)}
+.st.aktiv .option.empfohlen{transform:translateY(-10px);box-shadow:0 18px 30px rgba(0,0,0,.16)}
+.option-titel{font-family:var(--kopf-schrift);font-weight:700;font-size:30px;line-height:1.2;color:var(--leit);margin-bottom:10px}
+.option ul{margin-top:12px}
+.band{display:inline-block;background:var(--leit);color:#fff;font-size:15px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+    padding:3px 10px;border-radius:3px;margin-bottom:10px}
+
+/* ---------- Typ karten (2 bis 4 gleichrangige Karten) ---------- */
+.karten{flex:1;min-height:0;display:flex;gap:26px;align-items:stretch}
+.karte{flex:1;min-width:0;padding:28px 28px;border-radius:6px;font-size:26px;line-height:1.38;box-shadow:0 8px 18px rgba(0,0,0,.06)}
+.kuerzel{display:inline-block;min-width:54px;padding:4px 12px;border-radius:30px;background:var(--leit);color:#fff;font-weight:700;font-size:21px;
+    text-align:center;margin-bottom:10px}
+.karte-titel{font-family:var(--kopf-schrift);font-weight:700;font-size:33px;line-height:1.2;color:var(--leit);margin-bottom:10px}
+.karte ul{margin-top:14px;font-size:23px}
+
+/* ---------- Typ vergleich (vorher / nachher) ---------- */
+.vergleich{flex:1;min-height:0;display:flex;align-items:stretch}
+.vg-seite{flex:1;min-width:0;padding:28px 32px;border-radius:6px;font-size:24px}
+.vg-links{background:var(--grau)}
+.vg-rechts{background:#fff;border:3px solid var(--leit)}
+.vg-pfeil{flex:0 0 90px;display:flex;align-items:center;justify-content:center;font-size:60px;color:var(--akzent-text)}
+
+/* ---------- Typ zeitstrahl (Phasen, Spuren, Balken mit Karte, Meilensteine) ---------- */
+.zs{flex:1;min-height:0;display:flex;position:relative;font-size:17px}
+.zs-namen{width:240px;flex:0 0 240px;padding-top:98px}
+.zs-namen div{height:70px;margin-bottom:8px;display:flex;align-items:center;font-weight:700;font-size:20px;color:var(--leit);line-height:1.15;padding-right:14px}
+.zs-bahn{flex:1;position:relative}
+.zs-inhalt{position:absolute;inset:0;clip-path:inset(-20px -60px -20px -60px);transition:clip-path 2.4s linear}
+.zs-inhalt.vorher{clip-path:inset(-20px 100% -20px -60px);transition:none}
+.phasen{position:relative;height:46px}
+.phase{position:absolute;top:0;height:42px;display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--leit);
+    border-radius:4px;font-size:18px;padding:0 6px;overflow:hidden;white-space:nowrap}
+.ticks{position:relative;height:44px;border-bottom:2px solid var(--leit)}
+.tick{position:absolute;bottom:4px;transform:translateX(-50%);color:#666;font-size:15px}
+.spur{position:relative;height:70px;margin-top:8px;background:repeating-linear-gradient(to bottom,transparent 0 17px,#ebe8e1 17px 18px)}
+.balken{position:absolute;top:9px;height:52px;border-radius:26px;padding:0 18px;display:flex;align-items:center;font:inherit;font-size:18px;
+    line-height:1.1;text-align:left;color:var(--text);overflow:hidden;border:1px solid rgba(0,0,0,.08)}
+.hat-karte{cursor:pointer;padding-right:34px}
+.hat-karte::after{content:"+";position:absolute;right:11px;top:50%;transform:translateY(-50%);width:19px;height:19px;line-height:17px;text-align:center;
+    border:1.5px solid var(--leit);border-radius:50%;font-size:15px;font-weight:700;color:var(--leit);opacity:.55}
+.hat-karte.offen{outline:3px solid var(--leit);outline-offset:2px}
+.ms{position:absolute;z-index:1;top:92px;border-left:2px dashed var(--leit)}
+.ms-marke{position:absolute;z-index:2;height:70px;transform:translateX(-50%);width:110px;text-align:center;font-size:15px;line-height:1.15}
+.ms-marke b{display:inline-block;background:var(--leit);color:#fff;border-radius:14px;padding:1px 9px;font-size:14px;margin-bottom:3px}
+.rkarte{position:absolute;inset:0;z-index:6;display:none;background:#fff;border:3px solid var(--leit);border-radius:8px;
+    box-shadow:0 20px 50px rgba(0,0,0,.25);padding:30px 38px;font-size:22px;line-height:1.38;cursor:pointer}
+.rkarte.an{display:block}
+.rk-kopf{font-size:17px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-leise)}
+.rk-titel{font-family:var(--kopf-schrift);font-size:38px;color:var(--leit);margin:8px 0 18px}
+.rk-koerper{display:flex;gap:40px}
+.rk-links{flex:1.3} .rk-rechts{flex:1;display:flex;flex-direction:column;gap:16px}
+.rk-feld{font-size:16px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--akzent-text);margin-bottom:6px}
+.rk-koerper.drei{display:grid;grid-template-columns:1.1fr 1.1fr 0.9fr;gap:32px;font-size:18px;line-height:1.3}
+.rk-koerper.drei ul{margin:0;padding-left:20px}.rk-koerper.drei li{margin-bottom:4px}
+
+/* ---------- Typ tabelle ---------- */
+table.tab{width:100%;border-collapse:collapse;font-size:23px;line-height:1.3}
+table.tab th{background:var(--leit);color:#fff;text-align:left;padding:10px 14px;font-weight:700}
+table.tab td{padding:8px 14px;border-bottom:1px solid var(--linie);vertical-align:top}
+table.tab tr:nth-child(even) td{background:#F6F4EF}
+table.tab td.hervor{background:var(--gruen)!important;font-weight:700}
+.tab-rahmen{flex:1;min-height:0}
+
+/* ---------- Typ zitat ---------- */
+.zitat{flex:1;min-height:0;display:flex;gap:44px;align-items:center}
+.zitat-blase{flex:1.2;position:relative;background:#fff;border:3px solid var(--leit);border-radius:22px;padding:40px 44px;
+    font-style:italic;font-size:40px;line-height:1.25;color:var(--leit)}
+.zitat-blase::after{content:"";position:absolute;top:100%;left:70px;border:20px solid transparent;border-top-color:var(--leit);border-bottom:0}
+.zitat-wer{margin-top:40px;font-weight:700;font-size:26px;color:var(--leit)}
+.zitat-wer span{display:block;font-weight:400;font-size:21px;color:var(--text-leise)}
+.zitat-deutung{flex:1;min-width:0;font-size:24px}
+
+/* ---------- Typ pinnwand (bewusst unsortierte Zettel) ---------- */
+.pinnwand{flex:1;min-height:0;display:flex;flex-wrap:wrap;gap:26px 30px;align-content:center;justify-content:center;
+    background:#F7F5EF;border-radius:6px;padding:26px}
+.zettel{width:300px;min-height:150px;padding:20px 22px;font-family:var(--hand);font-size:25px;line-height:1.25;color:#2a2a2a;
+    box-shadow:0 6px 14px rgba(0,0,0,.14);transform:rotate(var(--dreh)) translate(var(--vx),var(--vy))}
+
+/* ---------- Typ einbettung (eine andere HTML-Seite als Station) ----------
+   Die Seite läuft in einem Rahmen mit fester Bühne 1600 x 900 und wird mitskaliert.
+   Bedienbar ist sie erst im Detail (Klick oder ↓), vorher fängt sie keine Klicks ab. */
+.einbettung{position:relative;flex:1;min-height:0;border:10px solid var(--leit);background:#0A1726;overflow:hidden}
+.einbettung iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0;pointer-events:none;background:#fff}
+body.detail .st.aktiv .einbettung iframe{pointer-events:auto}
+.einbettung .eb-hinweis{position:absolute;right:14px;bottom:12px;background:rgba(255,255,255,.92);color:var(--leit);font-size:17px;
+    padding:5px 12px;border-radius:4px;pointer-events:none}
+body.detail .st.aktiv .eb-hinweis{display:none}
+.eb-druck{display:none}
+.eb-ohne-raum{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;
+    text-align:center;padding:40px;background:#F6F4EF;color:var(--leit);font-size:26px;line-height:1.4}
+.eb-ohne-raum b{font-size:34px}
+.eb-ohne-raum form{display:flex;gap:12px;align-items:center;font-size:24px}
+.eb-ohne-raum input{font:inherit;width:190px;padding:8px 14px;border:2px solid var(--leit);border-radius:6px;text-align:center;letter-spacing:.2em}
+.eb-ohne-raum button{font:inherit;padding:8px 18px;border:0;border-radius:6px;background:var(--leit);color:#fff;cursor:pointer}
+.eb-ohne-raum small{font-size:19px;color:var(--text-leise)}
+@media print{ .einbettung iframe{display:none} .eb-druck{display:flex;position:absolute;inset:0;align-items:center;justify-content:center;
+    text-align:center;padding:40px;background:#F6F4EF;font-size:26px;color:var(--leit)} }
+
+/* ---------- Typ quellen ---------- */
+.quellen{font-size:22px;line-height:1.4}
+.quellen li{margin-bottom:10px}
+.quellen a{color:var(--leit)}
+.vermerk{margin-top:auto;padding-top:14px;border-top:1px solid var(--linie);font-size:18px;color:var(--text-leise)}
+
+/* =====================================================================
+   BILDER (Skins). Jedes Bild setzt Grund, Flächen, Schrift und Marke.
+   Ein neues Bild: Block kopieren, Klasse umbenennen, in BILDER (Skript)
+   eintragen. Details: references/bilder-katalog.md im Skill.
+   ===================================================================== */
+
+/* Museum: Räume mit Wandfarbe und Boden, Exponate mit Lichtkegel und Werkschild */
+body.bild-museum{--grund:#E4E0D7;--kopf-schrift:Georgia,"Times New Roman",serif}
+body.bild-museum .bereich{border:28px solid var(--leit);border-radius:8px;box-shadow:0 30px 80px rgba(0,0,0,.18)}
+body.bild-museum .bereich::after{content:"";position:absolute;left:0;right:0;bottom:0;height:120px;background:var(--boden,#CFC4B0);opacity:.55}
+body.bild-museum .st{border-radius:3px}
+body.bild-museum .st::before{content:"";position:absolute;left:12%;right:12%;top:0;height:120px;pointer-events:none;
+    background:radial-gradient(ellipse at 50% 0%,rgba(255,236,190,.55),rgba(255,236,190,0) 70%)}
+body.bild-museum .st-titel,body.bild-museum .ag-name,body.bild-museum .kern-satz{font-weight:400}
+body.bild-museum .st-marke i{border-radius:3px;background:transparent;color:var(--text-leise);border:1px solid #bbb}
+
+/* Stadtplan: Viertel als Blöcke im Straßenraster, der Rundgang als U-Bahn-Linie */
+body.bild-stadtplan{--grund:#E8ECEF}
+body.bild-stadtplan .bereich{border-radius:120px;box-shadow:inset 0 0 0 26px rgba(255,255,255,.7);
+    background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.6) 0 18px,transparent 18px 460px),
+                     repeating-linear-gradient(90deg,rgba(255,255,255,.6) 0 18px,transparent 18px 520px)}
+body.bild-stadtplan .bereich-name{text-transform:uppercase;letter-spacing:.08em;font-weight:700}
+body.bild-stadtplan .st{border-radius:14px;border-top:14px solid var(--linienfarbe, var(--akzent))}
+body.bild-stadtplan .st-marke i{width:46px;height:46px;border-radius:50%;background:#fff;color:var(--leit);border:7px solid var(--linienfarbe, var(--akzent))}
+
+/* Flughafen: Terminals als Hallen mit Pistenstreifen, der Rundgang als Rollweg zu den Gates */
+body.bild-flughafen{--grund:#D5E0D2}
+body.bild-flughafen .bereich{border-radius:40px;box-shadow:inset 0 0 0 20px rgba(255,255,255,.75),0 10px 40px rgba(27,58,95,.18)}
+body.bild-flughafen .bereich-name{text-transform:uppercase;letter-spacing:.14em;font-weight:700}
+body.bild-flughafen .ag-name{font-size:32px;overflow-wrap:break-word;hyphens:manual}
+body.bild-flughafen .ag-karte{padding:26px 20px 22px;overflow-wrap:break-word}
+body.bild-flughafen .zitat>div:first-child{flex:1.2;min-width:0}
+body.bild-flughafen .zitat-blase{font-size:34px}
+body.bild-flughafen .zitat-deutung{font-size:22px;overflow-wrap:anywhere}
+body.bild-flughafen .st{overflow-wrap:anywhere}
+body.bild-flughafen .st-marke i{background:#FFCC00 !important;color:#111 !important;font-weight:700}
+.tafel{flex:1;min-height:0;display:flex;flex-direction:column;background:#13233A;border-radius:16px;padding:26px 34px 30px;box-shadow:inset 0 0 0 6px #22385A}
+.tf-titel{color:#FFCC00;font-family:var(--kopf-schrift);font-weight:700;font-size:40px;letter-spacing:.16em;text-transform:uppercase;margin-bottom:14px}
+.tf-zeile{display:grid;grid-template-columns:120px 300px 1fr 150px 190px;gap:14px;align-items:center;padding:14px 0;border-top:2px solid #26405F;flex:1}
+.tf-zeile>span{font-size:30px;color:#F4F6FA;line-height:1.2}
+.tf-kopf{flex:0;padding:6px 0 10px;border-top:0}
+.tf-kopf>span{font-size:17px !important;letter-spacing:.14em;text-transform:uppercase;color:#9FB2CC !important}
+.tf-flug,.tf-gate{font-family:"Courier New",monospace;font-weight:700;color:#FFCC00 !important;letter-spacing:.06em}
+.tf-ziel{font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#FFFFFF !important}
+.tf-frage{font-size:25px !important;color:#D6DEEA !important}
+.tf-status{font-weight:700;color:#8FD18F !important}
+.tf-status.jetzt{color:#13233A !important;background:#FFCC00;border-radius:8px;padding:4px 12px;justify-self:start}
+.checkliste{flex:1;min-height:0;display:flex;flex-direction:column;background:#fff;border:3px solid var(--leit);border-radius:14px;overflow:hidden;box-shadow:0 10px 0 -4px #C9D2DE}
+.cl-kopf{display:flex;justify-content:space-between;background:var(--leit);color:#fff;font-weight:700;font-size:22px;letter-spacing:.14em;text-transform:uppercase;padding:14px 26px}
+.cl-liste{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:column;grid-template-rows:repeat(5,1fr);column-gap:34px;padding:10px 26px}
+.cl-zeile{display:flex;gap:14px;align-items:center;border-bottom:2px dotted #B8C2D0}
+.cl-box{flex:0 0 34px;height:34px;border:4px solid var(--leit);border-radius:6px;position:relative}
+.cl-box::after{content:"";position:absolute;left:8px;top:0;width:10px;height:20px;border:solid var(--akzent);border-width:0 6px 6px 0;transform:rotate(40deg);opacity:0;transition:opacity .25s}
+.st.aktiv .cl-box::after{opacity:1;transition-delay:calc(var(--i) * .35s + .6s)}
+.cl-nr{font-family:"Courier New",monospace;font-weight:700;font-size:24px;color:var(--akzent-text);min-width:30px}
+.cl-titel{font-weight:700;font-size:23px;color:var(--leit)}
+.cl-text{font-size:19px;color:var(--text);line-height:1.25}
+.cl-fuss{background:#FFF4E5;border-top:2px solid var(--akzent);padding:12px 26px;font-weight:700;font-size:21px;color:var(--akzent-text)}
+.seite .cl-box::after{opacity:1}
+.karte.mit-symbol{display:flex;flex-direction:column}
+.karte.mit-symbol .kuerzel{align-self:flex-start}
+.st[data-id="s-hebel"] .zahl{min-height:380px;padding-top:40px}
+.st[data-id="s-hebel"] .zahl > .wert{font-size:104px}
+.st[data-id="s-hebel"] .zahl .text{font-size:22px}
+.st[data-id="s-neu"] table.tab{font-size:25px}
+.st[data-id="s-neu"] table.tab td{padding:16px 14px}
+.st[data-id^="s-vergleich"] table.tab td{padding:18px 14px}
+.k-symbol{margin-top:auto;display:flex;justify-content:center;padding-top:18px}
+.k-symbol svg{width:78%;max-width:240px;height:auto}
+.karten.tarife .karte{display:flex;flex-direction:column;font-size:22px;line-height:1.3;padding:24px 24px}
+.karten.tarife .kuerzel{font-size:30px;padding:8px 16px;align-self:flex-start}
+.karten.tarife .karte-titel{font-size:34px;margin-top:10px}
+.karten.tarife ul{margin-top:auto;padding-top:14px;font-size:20px;border-top:2px dashed rgba(27,58,95,.25)}
+.karten.tarife li{margin:7px 0}
+.zahl-spalte{display:flex;flex-direction:column;min-width:0;gap:14px}
+.zahl-spalte .zahl{min-height:260px}
+.zahl-erkl{margin:0;font-size:18px;line-height:1.35;color:#333;border-left:4px solid var(--akzent);padding-left:12px}
+.vg-bild{flex:0 0 300px;display:flex;align-items:center;justify-content:center;padding:0 10px}
+.vg-bild img{max-width:100%;max-height:100%;object-fit:contain}
+.vergleich .merkmale li{margin-bottom:12px}
+table.tab.fest{table-layout:fixed}
+table.tab.fest th,table.tab.fest td{overflow-wrap:normal;word-break:normal;hyphens:manual}
+body.bild-flughafen .st table.tab{overflow-wrap:normal}
+.bildflaeche.rechts{flex-direction:row-reverse}
+.bildflaeche.rechts .rahmen{flex:0 0 auto;aspect-ratio:2/3;border:0;background:none;box-shadow:none;padding:0}
+.bildflaeche.rechts .bild-seite{font-size:23px}
+.bildflaeche.rechts .bild-seite ul{height:100%;margin:0;display:flex;flex-direction:column;justify-content:space-around}
+body.bild-flughafen .st{border-radius:10px;border-left:18px solid var(--linienfarbe, var(--akzent))}
+body.bild-flughafen .st-marke i{width:54px;height:40px;border-radius:8px;background:var(--leit);color:#fff;border:0}
+
+/* Neuronales Netz: dunkle Leinwand, Schichten als Säulen, Signalwege zwischen Knoten */
+body.bild-netz{--grund:#0F1B2D}
+body.bild-netz .ganzes-titel{color:#E8EEF7}
+body.bild-netz .ganzes-titel .klein{color:#9FB2CC}
+body.bild-netz .bereich{background:rgba(120,160,220,.07);border:6px solid rgba(140,180,240,.35);border-radius:90px}
+body.bild-netz .bereich-name{color:#E8EEF7}
+body.bild-netz .bereich-unter,body.bild-netz .bereich-kapitel{color:#9FB2CC}
+body.bild-netz .st{border-radius:18px;box-shadow:0 0 0 6px rgba(240,130,35,.35),0 0 90px rgba(120,170,255,.35)}
+body.bild-netz .st-marke i{border-radius:50%;width:44px;height:44px;background:var(--akzent);color:#1B1B1B;box-shadow:0 0 0 6px rgba(240,130,35,.3)}
+
+/* Landkarte: Gelände mit Höhenlinien, Wald und Fluss (gelaendeSVG), Regionen als durchscheinende Gebiete,
+   Stationen als Tafeln mit Kante und Schlagschatten. Kein Kippen: Text bleibt gerade und scharf. */
+body.bild-landkarte{--grund:#C9D09C;--kopf-schrift:Georgia,"Times New Roman",serif}
+body.bild-landkarte .bereich{border:12px dashed rgba(92,62,26,.75);border-radius:220px;
+    background:color-mix(in srgb, var(--flaeche) 42%, transparent);
+    box-shadow:inset 0 0 0 40px rgba(255,250,235,.18),0 0 0 24px rgba(255,250,235,.22)}
+body.bild-landkarte .bereich-name{font-style:italic;color:#3B2A14;text-shadow:0 3px 0 rgba(255,250,235,.8),0 0 30px rgba(255,250,235,.9)}
+body.bild-landkarte .bereich-unter,body.bild-landkarte .bereich-kapitel{color:#4E3B20;text-shadow:0 2px 0 rgba(255,250,235,.8)}
+body.bild-landkarte .ganzes-titel .gross,body.bild-landkarte .ganzes-titel .klein{color:#2E2210;text-shadow:0 4px 0 rgba(255,250,235,.75),0 0 40px rgba(255,250,235,.9)}
+body.bild-landkarte .st{border-radius:6px;background:linear-gradient(170deg,#FFFDF6 0%,var(--karte) 55%,#F3EDDD 100%);
+    border-top:3px solid rgba(255,255,255,.9);
+    box-shadow:0 2px 0 #E4D8BC,0 4px 0 #DCCDAB,0 6px 0 #D3C39E,0 8px 0 #CAB891,0 10px 0 #C0AD84,0 12px 0 #B5A177,0 14px 0 #A9946B,
+      0 16px 2px rgba(60,40,10,.45),0 34px 30px rgba(50,35,10,.35),0 70px 90px rgba(40,28,8,.35)}
+body.bild-landkarte .st-marke i{border-radius:50% 50% 50% 0;transform:rotate(-45deg);width:40px;height:40px;background:var(--akzent-text);
+    box-shadow:2px 3px 0 rgba(60,40,10,.35)}
+body.bild-landkarte .st-marke i span{transform:rotate(45deg)}
+svg.gelaende{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+
+body.bild-leinwand{--grund:#F2F2F2}
+body.bild-leinwand .bereich{background:#fff;border-top:40px solid var(--leit);border-radius:6px;box-shadow:0 20px 60px rgba(0,0,0,.08)}
+body.bild-leinwand .st{border:1px solid #e3e3e3}
+
+/* ---------- Bedienleiste, Hilfe, Notiz ---------- */
+#hud{position:fixed;left:0;right:0;bottom:0;height:var(--hud);display:flex;align-items:center;gap:24px;padding:0 18px 0 22px;
+     background:rgba(250,250,248,.97);border-top:1px solid #d6d2c8;font-size:15px;z-index:10;user-select:none}
+#hud .leit{font-style:italic;color:#555;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hud .wo{color:var(--leit);font-weight:700;white-space:nowrap}
+#hud button{font:inherit;border:1px solid #cfc9bd;background:#fff;border-radius:4px;padding:4px 10px;cursor:pointer;color:var(--leit)}
+#hud button:focus-visible{outline:3px solid var(--akzent-text);outline-offset:2px}
+#knopf-reserve[aria-pressed="true"]{background:var(--leit);border-color:var(--leit);color:#fff}
+#plan{height:44px;cursor:pointer}
+#plan rect{stroke:var(--leit);stroke-width:2;vector-effect:non-scaling-stroke}
+#plan rect.jetzt{fill:var(--akzent)!important}
+#fortschritt{position:fixed;left:0;top:0;height:4px;background:var(--akzent);z-index:11;transition:width .4s}
+.overlay{position:fixed;z-index:20;background:rgba(255,255,255,.98);border:1px solid #cfc9bd;box-shadow:0 10px 40px rgba(0,0,0,.2);border-radius:8px;display:none}
+.overlay.an{display:block}
+#hilfe{left:50%;top:50%;transform:translate(-50%,-50%);padding:26px 34px;font-size:17px;line-height:1.6;max-width:680px;width:92vw}
+#hilfe h2{color:var(--leit);margin:0 0 10px}
+#hilfe kbd{display:inline-block;min-width:26px;text-align:center;border:1px solid #bbb;border-bottom-width:3px;border-radius:4px;padding:0 6px;font-size:14px;background:#faf9f6}
+#hilfe td{padding:2px 14px 2px 0;vertical-align:top}
+#notiz{left:20px;right:20px;bottom:calc(var(--hud) + 14px);max-height:calc(100vh - var(--hud) - 40px);overflow:auto;padding:16px 22px;font-size:20px;line-height:1.45}
+#schwarz{position:fixed;inset:0;background:#000;z-index:30;display:none}
+#schwarz.an{display:block}
+#druck{display:none}
+.seite{width:1600px;height:900px;position:relative;overflow:hidden;background:var(--flaeche,#fff)}
+.seite .st{position:absolute;left:0;top:0;box-shadow:none}
+.notiz-seite{display:flex;gap:40px;padding:60px 64px;background:#fff!important}
+.ns-bild{flex:0 0 720px;height:405px;overflow:hidden;box-shadow:0 0 0 2px #d8d3c9;position:relative}
+.ns-skal{position:relative;width:1600px;height:900px;transform:scale(.45);transform-origin:0 0}
+.ns-text{flex:1;min-width:0;display:flex;flex-direction:column}
+.ns-kopf{font-size:19px;letter-spacing:.16em;text-transform:uppercase;color:#6b6b6b}
+.ns-text h3{font-size:36px;line-height:1.12;color:var(--leit);margin:10px 0 20px}
+.ns-notiz{font-size:24px;line-height:1.45}
+.ns-leer{color:#999}
+
+/* Fallback ohne Skript: Hinweis sichtbar */
+.ohne-skript{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:40px;font-size:22px;text-align:center}
+
+/* ---------- Detail: Karte blendet aus, der interaktive Inhalt füllt die ganze Station ---------- */
+.st{transition:background-color .5s, box-shadow .5s, border-color .5s}
+.st::before, .st .dz{transition:opacity .45s}
+.st.voll{box-shadow:none!important;border-color:transparent!important}
+.st.voll::before{opacity:0}
+.st.voll .dz-weg{opacity:0!important;pointer-events:none}
+.voll-ziel{z-index:5;transition:left .6s ease, top .6s ease, width .6s ease, height .6s ease, border-width .6s ease, padding .6s ease, box-shadow .6s ease!important}
+.voll-ziel.gross{border-width:0!important;padding:0!important;box-shadow:none!important;max-width:none!important}
+.zs.voll-ziel.gross{padding:80px 70px!important}
+
+@media (prefers-reduced-motion: reduce){ .zs-inhalt,.zs-u,.option,.voll-ziel,.st,.st .dz{transition:none!important} }
+@page{size:1600px 900px;margin:0}
+
+/* ---------- Intro-Video vor dem Titel ---------- */
+#intro{position:fixed;inset:0;z-index:9999;background:#000;opacity:1;transition:opacity 1.6s ease}
+#intro[hidden]{display:none}
+#intro video{width:100%;height:100%;object-fit:cover;display:block;background:#000}
+#intro.weg{opacity:0;pointer-events:none}
+#intro-hinweis{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);background:var(--leit);color:#fff;opacity:.92;
+  font:16px/1.3 Arial,sans-serif;padding:8px 16px;border-radius:20px;transition:opacity .4s}
+#intro.laeuft #intro-hinweis{opacity:0}
+@media print{
+  html,body{overflow:visible;height:auto;background:#fff}
+  #buehne,#hud,.overlay,#schwarz,#fortschritt,#intro{display:none!important}
+  #druck{display:block}
+  .seite{page-break-after:always;break-after:page}
+  .zs-inhalt{clip-path:none!important}
+  .zs-u{opacity:1!important;transform:none!important}
+  .punkte{display:none!important}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+/* Zeitstrahl mit Feld "unten": Kriterien der Gates als Kartenreihe unter der Zeitleiste */
+.zs.mit-unten{flex:0 0 342px}
+.zs.mit-unten .spur{height:54px}
+.zs.mit-unten .balken{top:4px;height:46px}
+.zs .balken{z-index:2}
+.zs .balken.hat-karte{white-space:nowrap;padding-left:14px}
+.zs.mit-unten .zs-namen div{height:54px}
+.zs-unten{display:grid;grid-template-columns:repeat(var(--n,6),1fr);gap:12px;margin-top:4px;font-size:15px;line-height:1.28}
+.zs-u{background:#fff;border:1px solid var(--linie);border-top:4px solid var(--leit);border-radius:6px;padding:10px 12px}
+.zs-u-kopf{font-weight:700;color:var(--leit);margin-bottom:6px;font-size:16px;display:grid;grid-template-columns:auto 1fr;column-gap:6px;align-items:baseline}
+.zs-u-kopf b{display:inline-block;background:var(--leit);color:#fff;border-radius:12px;padding:0 8px;font-size:14px}
+.zs-u ul{margin:0;padding-left:18px}.zs-u li{margin-bottom:3px}
+.zs-u-signal{margin-top:6px;font-weight:700;color:var(--akzent-text)}
+.zs-u.zs-regel{grid-column:1/-1;border:1px solid var(--linie);border-left:5px solid var(--akzent);border-radius:0 6px 6px 0;padding:7px 14px;font-size:16px;line-height:1.3;color:var(--text)}
+.zs-u{transition:opacity .5s ease,transform .5s ease;transition-delay:calc(2.5s + var(--i,0) * .45s)}
+.zs-unten.vorher .zs-u{opacity:0;transition:none}
+/* Klickpunkte als halbtransparente gelbe Flächen (70 % Transparenz) */
+.st.aktiv .punkt{border-color:transparent;background:rgba(255,204,0,.3)}
+.st.aktiv .punkt:hover,.st.aktiv .punkt.offen{border-color:transparent;background:rgba(255,204,0,.5)}
+</style>
+</head>
+<body>
+<noscript><div class="ohne-skript">Diese Präsentation braucht JavaScript. Bitte in Chrome oder Edge öffnen.</div></noscript>
+<div id="fortschritt"></div>
+<div id="intro" hidden><video id="intro-video" preload="auto" playsinline></video><div id="intro-hinweis">Leertaste oder Klick: Video starten · Esc: überspringen</div></div>
+<div id="buehne" tabindex="-1" role="application" aria-label="Zoom-Rundgang"><div id="welt"></div></div>
+
+<div id="hud">
+  <div class="leit" id="leit"></div>
+  <div class="wo" id="wo" aria-live="polite"></div>
+  <svg id="plan" aria-label="Übersichtsplan"></svg>
+  <button id="knopf-reserve" aria-pressed="false" title="Reserve im Anhang aus- und einblenden (A)">Reserve</button>
+  <button id="knopf-hilfe" title="Tastenkürzel (H)">?</button>
+</div>
+
+<div id="hilfe" class="overlay" role="dialog" aria-label="Bedienung">
+  <h2>Bedienung</h2>
+  <table>
+    <tr><td><kbd>→</kbd> <kbd>Leertaste</kbd> <kbd>Bild ↓</kbd></td><td>weiter (auch Klicker)</td></tr>
+    <tr><td><kbd>←</kbd> <kbd>Bild ↑</kbd></td><td>zurück</td></tr>
+    <tr><td>Klick</td><td>auf eine Station: dorthin zoomen · auf die aktuelle: weiter</td></tr>
+    <tr><td><kbd>↓</kbd> <kbd>↑</kbd></td><td>in eine Grafik hinein- und wieder herauszoomen (auch per Klick)</td></tr>
+    <tr><td>Klick</td><td>auf einen Punkt in einer Grafik oder einen Balken mit „+“: Karte öffnen (<kbd>Esc</kbd> schließt)</td></tr>
+    <tr><td><kbd>Esc</kbd> <kbd>O</kbd></td><td>das Ganze zeigen (Esc im Detail: zurück zur Station)</td></tr>
+    <tr><td><kbd>1</kbd> … <kbd>9</kbd></td><td id="hilfe-bereiche">direkt in einen Bereich</td></tr>
+    <tr><td>Mausrad, Ziehen</td><td>frei zoomen und verschieben</td></tr>
+    <tr><td><kbd>R</kbd></td><td>zurück zur aktuellen Station</td></tr>
+    <tr><td><kbd>V</kbd></td><td>Intro-Video erneut zeigen (Leertaste startet, Esc überspringt)</td></tr>
+    <tr><td><kbd>F</kbd> · <kbd>B</kbd></td><td>Vollbild · Bildschirm schwarz</td></tr>
+    <tr><td><kbd>N</kbd></td><td>Sprechernotiz (nur zum Üben, das Publikum sieht mit)</td></tr>
+    <tr><td><kbd>A</kbd></td><td>Reserve im Anhang aus/an</td></tr>
+    <tr><td><kbd>M</kbd></td><td>Markierungen für [Platzhalter] und {Vorschläge} aus/an</td></tr>
+    <tr><td><kbd>P</kbd> · <kbd>Umschalt</kbd>+<kbd>P</kbd></td><td>PDF (Chrome/Edge: „Als PDF speichern“) · PDF mit Sprechernotizen</td></tr>
+    <tr><td><kbd>H</kbd> <kbd>?</kbd></td><td>diese Hilfe</td></tr>
+  </table>
+</div>
+<div id="notiz" class="overlay"></div>
+<div id="schwarz"></div>
+<div id="druck"></div>
+
+<script>
+/* d3-contour 4 (ISC-Lizenz, Copyright 2012-2023 Mike Bostock), eingebettet für die Höhenlinien der Landkarte */
+var D3C=(()=>{var D=Object.defineProperty;var V=Object.getOwnPropertyDescriptor;var W=Object.getOwnPropertyNames;var X=Object.prototype.hasOwnProperty;var Y=(e,r)=>{for(var f in r)D(e,f,{get:r[f],enumerable:!0})},Z=(e,r,f,n)=>{if(r&&typeof r=="object"||typeof r=="function")for(let o of W(r))!X.call(e,o)&&o!==f&&D(e,o,{get:()=>r[o],enumerable:!(n=V(r,o))||n.enumerable});return e};var j=e=>Z(D({},"__esModule",{value:!0}),e);var ue={};Y(ue,{contours:()=>H});function R(e,r){let f=0;if(r===void 0)for(let n of e)n!=null&&(n=+n)>=n&&++f;else{let n=-1;for(let o of e)(o=r(o,++n,e))!=null&&(o=+o)>=o&&++f}return f}function q(e,r){let f,n;if(r===void 0)for(let o of e)o!=null&&(f===void 0?o>=o&&(f=n=o):(f>o&&(f=o),n<o&&(n=o)));else{let o=-1;for(let i of e)(i=r(i,++o,e))!=null&&(f===void 0?i>=i&&(f=n=i):(f>i&&(f=i),n<i&&(n=i)))}return[f,n]}var _=Math.sqrt(50),ee=Math.sqrt(10),re=Math.sqrt(2);function z(e,r,f){let n=(r-e)/Math.max(0,f),o=Math.floor(Math.log10(n)),i=n/Math.pow(10,o),g=i>=_?10:i>=ee?5:i>=re?2:1,x,d,t;return o<0?(t=Math.pow(10,-o)/g,x=Math.round(e*t),d=Math.round(r*t),x/t<e&&++x,d/t>r&&--d,t=-t):(t=Math.pow(10,o)*g,x=Math.round(e/t),d=Math.round(r/t),x*t<e&&++x,d*t>r&&--d),d<x&&.5<=f&&f<2?z(e,r,f*2):[x,d,t]}function C(e,r,f){if(r=+r,e=+e,f=+f,!(f>0))return[];if(e===r)return[e];let n=r<e,[o,i,g]=n?z(r,e,f):z(e,r,f);if(!(i>=o))return[];let x=i-o+1,d=new Array(x);if(n)if(g<0)for(let t=0;t<x;++t)d[t]=(i-t)/-g;else for(let t=0;t<x;++t)d[t]=(i-t)*g;else if(g<0)for(let t=0;t<x;++t)d[t]=(o+t)/-g;else for(let t=0;t<x;++t)d[t]=(o+t)*g;return d}function G(e,r,f){return r=+r,e=+e,f=+f,z(e,r,f)[2]}function L(e,r,f){let n;for(;;){let o=G(e,r,f);if(o===n||o===0||!isFinite(o))return[e,r];o>0?(e=Math.floor(e/o)*o,r=Math.ceil(r/o)*o):o<0&&(e=Math.ceil(e*o)/o,r=Math.floor(r*o)/o),n=o}}function v(e){return Math.max(1,Math.ceil(Math.log(R(e))/Math.LN2)+1)}var te=Array.prototype,J=te.slice;function K(e,r){return e-r}function O(e){for(var r=0,f=e.length,n=e[f-1][1]*e[0][0]-e[f-1][0]*e[0][1];++r<f;)n+=e[r-1][1]*e[r][0]-e[r-1][0]*e[r][1];return n}var P=e=>()=>e;function Q(e,r){for(var f=-1,n=r.length,o;++f<n;)if(o=oe(e,r[f]))return o;return 0}function oe(e,r){for(var f=r[0],n=r[1],o=-1,i=0,g=e.length,x=g-1;i<g;x=i++){var d=e[i],t=d[0],a=d[1],s=e[x],m=s[0],c=s[1];if(fe(d,s,r))return 0;a>n!=c>n&&f<(m-t)*(n-a)/(c-a)+t&&(o=-o)}return o}function fe(e,r,f){var n;return ne(e,r,f)&&ae(e[n=+(e[0]===r[0])],f[n],r[n])}function ne(e,r,f){return(r[0]-e[0])*(f[1]-e[1])===(f[0]-e[0])*(r[1]-e[1])}function ae(e,r,f){return e<=r&&r<=f||f<=r&&r<=e}function T(){}var E=[[],[[[1,1.5],[.5,1]]],[[[1.5,1],[1,1.5]]],[[[1.5,1],[.5,1]]],[[[1,.5],[1.5,1]]],[[[1,1.5],[.5,1]],[[1,.5],[1.5,1]]],[[[1,.5],[1,1.5]]],[[[1,.5],[.5,1]]],[[[.5,1],[1,.5]]],[[[1,1.5],[1,.5]]],[[[.5,1],[1,.5]],[[1.5,1],[1,1.5]]],[[[1.5,1],[1,.5]]],[[[.5,1],[1.5,1]]],[[[1,1.5],[1.5,1]]],[[[.5,1],[1,1.5]]],[]];function H(){var e=1,r=1,f=v,n=d;function o(t){var a=f(t);if(Array.isArray(a))a=a.slice().sort(K);else{let s=q(t,ie);for(a=C(...L(s[0],s[1],a),a);a[a.length-1]>=s[1];)a.pop();for(;a[1]<s[0];)a.shift()}return a.map(s=>i(t,s))}function i(t,a){let s=a==null?NaN:+a;if(isNaN(s))throw new Error(`invalid value: ${a}`);var m=[],c=[];return g(t,s,function(u){n(u,t,s),O(u)>0?m.push([u]):c.push(u)}),c.forEach(function(u){for(var p=0,y=m.length,h;p<y;++p)if(Q((h=m[p])[0],u)!==-1){h.push(u);return}}),{type:"MultiPolygon",value:a,coordinates:m}}function g(t,a,s){var m=new Array,c=new Array,u,p,y,h,M,b;for(u=p=-1,h=k(t[0],a),E[h<<1].forEach(I);++u<e-1;)y=h,h=k(t[u+1],a),E[y|h<<1].forEach(I);for(E[h<<0].forEach(I);++p<r-1;){for(u=-1,h=k(t[p*e+e],a),M=k(t[p*e],a),E[h<<1|M<<2].forEach(I);++u<e-1;)y=h,h=k(t[p*e+e+u+1],a),b=M,M=k(t[p*e+u+1],a),E[y|h<<1|M<<2|b<<3].forEach(I);E[h|M<<3].forEach(I)}for(u=-1,M=t[p*e]>=a,E[M<<2].forEach(I);++u<e-1;)b=M,M=k(t[p*e+u+1],a),E[M<<2|b<<3].forEach(I);E[M<<3].forEach(I);function I(F){var B=[F[0][0]+u,F[0][1]+p],N=[F[1][0]+u,F[1][1]+p],S=x(B),A=x(N),l,w;(l=c[S])?(w=m[A])?(delete c[l.end],delete m[w.start],l===w?(l.ring.push(N),s(l.ring)):m[l.start]=c[w.end]={start:l.start,end:w.end,ring:l.ring.concat(w.ring)}):(delete c[l.end],l.ring.push(N),c[l.end=A]=l):(l=m[A])?(w=c[S])?(delete m[l.start],delete c[w.end],l===w?(l.ring.push(N),s(l.ring)):m[w.start]=c[l.end]={start:w.start,end:l.end,ring:w.ring.concat(l.ring)}):(delete m[l.start],l.ring.unshift(B),m[l.start=S]=l):m[S]=c[A]={start:S,end:A,ring:[B,N]}}}function x(t){return t[0]*2+t[1]*(e+1)*4}function d(t,a,s){t.forEach(function(m){var c=m[0],u=m[1],p=c|0,y=u|0,h=$(a[y*e+p]);c>0&&c<e&&p===c&&(m[0]=U(c,$(a[y*e+p-1]),h,s)),u>0&&u<r&&y===u&&(m[1]=U(u,$(a[(y-1)*e+p]),h,s))})}return o.contour=i,o.size=function(t){if(!arguments.length)return[e,r];var a=Math.floor(t[0]),s=Math.floor(t[1]);if(!(a>=0&&s>=0))throw new Error("invalid size");return e=a,r=s,o},o.thresholds=function(t){return arguments.length?(f=typeof t=="function"?t:Array.isArray(t)?P(J.call(t)):P(t),o):f},o.smooth=function(t){return arguments.length?(n=t?d:T,o):n===d},o}function ie(e){return isFinite(e)?e:NaN}function k(e,r){return e==null?!1:+e>=r}function $(e){return e==null||isNaN(e=+e)?-1/0:e}function U(e,r,f,n){let o=n-r,i=f-r,g=isFinite(o)||isFinite(i)?o/i:Math.sign(o)/Math.sign(i);return isNaN(g)?e:e+g-.5}return j(ue);})();
+
+/* =====================================================================
+   INHALTE – hier wird gearbeitet. Nur Text zwischen Anführungszeichen ändern.
+   [eckige Klammern]      = Platzhalter, noch zu füllen (gestrichelter Rahmen)
+   {geschweifte Klammern} = Vorschlag, bitte prüfen (orange unterlegt)
+   Sind alle Klammern weg, ist die Station fertig. Taste M blendet sie aus.
+   ===================================================================== */
+
+/* Das Bild, das die Präsentation trägt: museum, stadtplan, netz, landkarte, leinwand, flughafen. */
+const BILD = "flughafen";
+
+const GANZES = {
+  titel: "Langdock",
+  leitsatz: "Eine Plattform, alle Modelle, Hosting in der EU"
+};
+
+const STIMME = null;
+const STIMME_AUSNAHMEN = [];
+
+const BEREICHE = [
+  { id:"b-start",    name:"Ankunft",        unter:"Worum es geht",            kapitel:"Einstieg",  spalten:2, farbe:"#E6ECF4",
+    frage:"Worum geht es?", plan:"Was Langdock ist und wie dieser Rundgang aufgebaut ist." },
+  { id:"b-info",     name:"Infoschalter",   unter:"Wer ist Langdock",         kapitel:"Abflughalle",spalten:3, farbe:"#E4EEF0",
+    frage:"Was ist Langdock?", plan:"Idee, Gründer, Wachstum und der Umzug zurück nach Europa.",
+    agName:"Abflughalle", agFrage:"Was ist Langdock, was kostet es, was gibt es zu entdecken?",
+    agPlan:"Infoschalter (Firma, Gründer), Ticketschalter (Preise) und Restaurant (Modelle, Funktionen).", agIds:["b-info","b-ticket","b-restaurant"] },
+  { id:"b-ticket",   name:"Ticketschalter", unter:"Preise",                   kapitel:"Abflughalle",spalten:2, farbe:"#EDE8F3",
+    frage:"Was kostet es?", plan:"Tarife, Staffelpreise und ein Rechenbeispiel." },
+  { id:"b-restaurant",name:"Restaurant",    unter:"Modelle und Funktionen",   kapitel:"Abflughalle",spalten:3, farbe:"#F2EEE2",
+    frage:"Was steht auf dem Buffet?", plan:"Modelle, Funktionen und die Neuerungen seit September." },
+  { id:"b-security", name:"Security",       unter:"Sicherheit und Vergleich", kapitel:"Sicherheit",spalten:3, farbe:"#F6E9E4",
+    frage:"Wie sicher ist sie, und was ist anders?", plan:"Datenschutz, 5 Hebel, Vergleich mit den Großen, Stärken und Schwächen." },
+  { id:"b-kunden",   name:"Boarding",       unter:"Wer mitfliegt",            kapitel:"Zielgruppe",spalten:2, farbe:"#EAF0E4",
+    frage:"Für wen passt es?", plan:"Boarding Pass, Zielgruppen, Kunden mit Zahlen und typische Einsätze." },
+  { id:"b-cockpit",  name:"Cockpit",        unter:"Administration und Start", kapitel:"Vorbereitung",spalten:3, farbe:"#EAEDF4",
+    frage:"Wer steuert, und wie starte ich?", plan:"Die Admin-Instrumente, die Crew und die Start-Checkliste." },
+  { id:"b-abflug",   name:"Abflug",         unter:"Take-off",                 kapitel:"Start",     spalten:2, farbe:"#E3EBF6",
+    frage:"Wie geht es weiter?", plan:"Dein Start mit 7\u00a0Tagen Test." },
+  { id:"anhang",     name:"Fundbüro",    unter:"Quellen und Reserve",      kapitel:"Anhang",    spalten:3, farbe:"#EEEEEA", anhang:true,
+    frage:"Und wenn Du nachfragst?", plan:"Quellen, Einschränkungen und Reserve." }
+];
+
+const GRUNDRISS = [ ["b-start"], ["b-info","b-ticket","b-restaurant"], ["b-security","b-kunden","b-cockpit"], ["b-abflug","anhang"] ];
+
+const RUNDGANG = [
+  "s-titel", "s-agenda", "ganzes",
+  "bereich:b-info", "s-frage", "s-was", "s-gruender", "s-wachstum", "s-firma", "s-sitz",
+  "bereich:b-ticket", "s-preise", "s-staffel",
+  "bereich:b-restaurant", "s-modelle", "s-funktionen", "s-neu",
+  "bereich:b-security", "s-datenschutz", "s-hebel", "s-vergleich", "s-vergleich2", "s-staerken",
+  "bereich:b-kunden", "s-bordkarte", "s-zielgruppen", "s-kunden", "s-anwendung",
+  "bereich:b-cockpit", "s-cockpit", "s-admin1", "s-admin2", "s-rollout", "s-checkliste",
+  "bereich:b-abflug", "s-start", "s-test",
+  "ganzes", "s-dank", "a-quellen", "a-quellen2", "a-grenzen"
+];
+
+const STATIONEN = [
+/* ---------- Ankunft ---------- */
+{ id:"s-titel", bereich:"b-start", typ:"titel", titel:"Einladung",
+  zeile:"Willkommen an Bord",
+  leitsatz:"Langdock",
+  unterzeile:"Die KI-Plattform aus Berlin: eine Plattform, alle Modelle, Hosting in der EU",
+  wer:"Ingo Günther", anlass:"KI Academy Leipzig", datum:"Stand: 7. Dezember 2026",
+  notiz:"Begrüßen. Kurz sagen: Wir fliegen einmal über die ganze Plattform, vom Start der Firma bis zu den ersten Schritten. Zahlen mit Quelle und Stand, Lücken sind markiert (Anhang)." },
+
+{ id:"s-agenda", bereich:"b-start", typ:"agenda", titel:"Der Flugplan", ohne:["b-start","b-ticket","b-restaurant"],
+  notiz:"Die Abflugtafel vorlesen: 5 Stationen nach der Ankunft. Abflughalle mit Infoschalter, Ticketschalter und Restaurant, dann Security, Boarding, Cockpit und Abflug." },
+
+/* ---------- Abflughalle: Infoschalter ---------- */
+{ id:"s-frage", bereich:"b-info", typ:"kernaussage", titel:"Die Idee",
+  satz:"Eine Oberfläche für alle KI-Modelle: gehostet in der EU, Modelle im Chat im Sitzpreis enthalten.",
+  unter:"Langdock nennt sich selbst „The Platform for AI Adoption“. Das Ziel: Jede Person im Unternehmen nutzt KI sicher.",
+  notiz:"Langdock baut kein eigenes Sprachmodell. Es bündelt die Modelle anderer Anbieter. Quelle: langdock.com/facts." },
+
+{ id:"s-was", bereich:"b-info", typ:"liste", titel:"Ein Drehkreuz für Modelle",
+  bild:"bilder/langdock-drehkreuz.png",
+  alt:"Flughafen-Tower mit dem Schild Langdock, auf den 5 Flugzeuge der Anbieter OpenAI, Anthropic, Google, Mistral und DeepSeek zufliegen",
+  punkte:[
+    { kopf:"43 Modelle", text:"von 5 Anbietern in einem Workspace" },
+    { kopf:"Vom Chat bis zu Meetings", text:"Chat, Agenten, Workflows, Apps, Meetings" },
+    { kopf:"Überall nutzbar", text:"Browser, Desktop-App, Mobile-App" }
+  ],
+  notiz:"Metapher: Langdock ist der Flughafen, die Anbieter sind die Airlines. Du wählst nicht die Airline, sondern das Ziel. Quelle: langdock.com/facts." },
+
+{ id:"s-gruender", bereich:"b-info", typ:"karten", titel:"Wer dahintersteckt", einleitung:"3 Studienfreunde, ein Accelerator, Sitz in Berlin.",
+  karten:[
+    { kuerzel:"2023", titel:"Berlin", text:"Gegründet 2023, Greifswalder Straße 212. Mit US-Muttergesellschaft, Umwandlung in eine SE angekündigt, heute 65 Mitarbeitende laut YC-Profil.", farbe:"blau" },
+    { kuerzel:"3", titel:"Gründer", text:"Lennard Schmidt, Jonas Beisswenger, Tobias Kemkes. Sie lernten sich im Studium an der CODE University in Berlin kennen. Gegründet nach dem Abschluss von Lennard Schmidt.", farbe:"gruen" },
+    { kuerzel:"YC", titel:"Y Combinator", text:"US-Startup-Accelerator aus dem Silicon Valley: Programm und Startkapital für junge Firmen. Langdock war im Batch Summer 2023 dabei. Erster Slogan: das DSGVO-konforme ChatGPT fürs Team.", farbe:"orange" }
+  ],
+  notiz:"Seit September 2026 führen Lennard Schmidt und Judith Dada als Co-CEOs. Quellen: langdock.com/facts, code.berlin, ycombinator.com." },
+
+{ id:"s-wachstum", bereich:"b-info", typ:"bild", titel:"Das Wachstum",
+  einleitung:"Wiederkehrender Jahresumsatz (ARR) in Mio. US-Dollar. Sep 2026: 50 Mio. € entsprechen rund 55 Mio. $. Zeitachse nicht maßstäblich. Angaben der Gründer und Medien, nicht von Dritten geprüft.",
+  grafik:"wachstum",
+  alt:"Liniendiagramm: ARR von 1 Mio. US-Dollar im Oktober 2024 auf 55 Mio. US-Dollar im September 2026",
+  notiz:"September 2026: 50 Mio. Euro, rund 55 Mio. US-Dollar. Ein November-Wert von 60 Mio. Euro kursiert, ist aber nicht verifiziert, deshalb nicht im Diagramm. Quellen: insidevc.beehiiv.com, arr.club, Dealroom." },
+
+{ id:"s-firma", bereich:"b-info", typ:"zahlen", titel:"Klein, profitabel, schnell",
+  zahlen:[
+    { feld:"ARR",     wert:"50",     einheit:"Mio. €",         gross:true, text:"wiederkehrender Jahresumsatz, September 2026", farbe:"blau" },
+    { feld:"Team",    wert:"65",     einheit:"Mitarbeitende",  text:"rund 770.000 € ARR pro Person", farbe:"gruen" },
+    { feld:"Kapital", wert:"3,5",    einheit:"Mio. $",         gross:true, text:"insgesamt eingesammelt, seit April 2024 keine Runde", farbe:"orange" },
+    { feld:"Kunden",  wert:"13.000", einheit:"Organisationen", text:"gemeldet im September 2026", farbe:"gelb" }
+  ],
+  fazit:"Langdock gibt an, profitabel zu sein. Einschätzung: im europäischen KI-Markt selten.",
+  notiz:"Profitabilität: Eigenangabe, laut dpa vom 16.9.2026 mit Bezug auf das Handelsblatt. Die Webseite nennt 15.000 Firmen ohne Datum, deshalb zeigen wir 13.000 mit Datum." },
+
+{ id:"s-sitz", bereich:"b-info", typ:"karten", titel:"Zurück nach Europa",
+  einleitung:"Co-CEO Judith Dada (17.9.2026, sinngemäß): Ziel ist der nächste Hyperscaler aus Europa.",
+  karten:[
+    { kuerzel:"2023", titel:"Start in Berlin", text:"Gegründet in Berlin, als Y-Combinator-Firma mit einer US-Muttergesellschaft.", farbe:"blau" },
+    { kuerzel:"9/2026", titel:"Umzug angekündigt", text:"Die US-Mutter soll in eine europäische SE umgewandelt werden, eine Aktiengesellschaft nach EU-Recht.", farbe:"gruen" },
+    { kuerzel:"Warum", titel:"Cloud Act", text:"US-Gesetz: US-Behörden können von US-Firmen Daten verlangen, auch von Servern in Europa. Einschätzung: Ohne US-Mutter sinkt dieses Risiko für Langdock selbst.", farbe:"orange" },
+    { kuerzel:"Grenze", titel:"Die Modelle", text:"Modelle von OpenAI, Anthropic und Google stammen weiter von US-Konzernen und laufen bei großen Cloud-Anbietern.", farbe:"gelb" }
+  ],
+  notiz:"Hyperscaler = sehr große Cloud-Anbieter wie AWS, Azure oder Google Cloud. SE = Societas Europaea. Das Zitat ist sinngemäß übersetzt. Quellen: Handelsblatt, CIO (siehe Fundbüro)." },
+
+{ id:"s-bordkarte", bereich:"b-kunden", typ:"liste", titel:"Der Boarding Pass",
+  bild:"bilder/langdock-uebergang.png",
+  alt:"Bordkarte Boarding Pass: Von Security, Nach Boarding, Status sicher geprüft, Abriss mit Haken und Weiter zum Gate",
+  punkte:[
+    { kopf:"Von: Security", text:"Hosting in der EU, Zertifikate, Grenzen benannt" },
+    { kopf:"Nach: Boarding", text:"Wer mit Langdock fliegt, und wofür" },
+    { kopf:"Die nächsten Gates", text:"Zielgruppen, Kunden, typische Einsätze" }
+  ],
+  notiz:"Übergang: Die Sicherheitsfragen sind geklärt. Die nächsten Gates zeigen, wer mitfliegt." },
+
+{ id:"s-zielgruppen", bereich:"b-kunden", typ:"karten", titel:"Für wen Langdock passt",
+  karten:[
+    { symbol:"eu", kuerzel:"EU", titel:"Strenger Datenschutz", text:"Firmen in der EU, die DSGVO ernst nehmen müssen.", farbe:"blau" },
+    { symbol:"stapel", kuerzel:"+", titel:"Mehrere Modelle", text:"Teams, die nicht nur Microsoft oder nur Google nutzen wollen.", farbe:"gruen" },
+    { symbol:"gruppe", kuerzel:"Alle", titel:"Ganze Belegschaft", text:"Wer alle ausstatten will, nicht nur einzelne Power-User.", farbe:"orange" },
+    { symbol:"euro", kuerzel:"€", titel:"Planbare Kosten", text:"Mittelstand mit fester Lizenz für den Chat statt Tokenrechnung.", farbe:"gelb" }
+  ],
+  notiz:"Einordnung (Schlussfolgerung aus den Produktmerkmalen, keine Herstellerangabe). Spanne laut Langdock: vom Familienunternehmen bis zum DAX-Konzern. Enterprise ab 1.000 Nutzenden. Schlussfolgerung: darunter reichen Core oder Work." },
+
+{ id:"s-kunden", bereich:"b-kunden", typ:"zahlen", titel:"Was Kunden berichten",
+  zahlen:[
+    { feld:"Merck", wert:"33.000", einheit:"aktive Nutzende", text:"pro Monat", farbe:"blau",
+      erkl:"Wissenschafts- und Technologiekonzern, über 60.000 Beschäftigte. Gezählt: monatlich aktive Nutzende der internen myGPT Suite auf Langdock." },
+    { feld:"Merck", wert:"17.000", einheit:"Agenten", text:"selbst gebaut", farbe:"gruen",
+      erkl:"So viele Agenten haben Mitarbeitende selbst gebaut. Quelle: dieselbe Fallstudie, Dezember 2025." },
+    { feld:"Hofmann Personal", wert:"1 bis 2", einheit:"Minuten", text:"statt 10 bis 30 pro Lebenslauf", farbe:"orange",
+      erkl:"Personaldienstleister, über 90 Filialen. Lebenslauf zu Firmenprofil: vorher 10 bis 15 Minuten (erfahren) oder 30 (neu). Erwartet: rund 25.000 Stunden pro Jahr gespart." },
+    { feld:"Personio", wert:"75", einheit:"%", gross:true, text:"weniger Suchzeit", farbe:"gelb",
+      erkl:"HR-Software-Anbieter. Ein einzelner Nutzer berichtet: 75 % weniger Zeit für die Suche nach dem passenden Referenzkunden." }
+  ],
+  fazit:"Alle Zahlen sind Angaben der Kunden in Fallstudien von Langdock, nicht unabhängig geprüft.",
+  notiz:"Quellen: langdock.com/customer-stories/merck, /hofmann-personal, /personio. Hofmann: erwartete 25.000 Stunden pro Jahr. Personio: Zitat eines Nutzers, bis zu 2 Stunden pro Suche." },
+
+{ id:"s-anwendung", bereich:"b-kunden", typ:"bild", titel:"Typische Einsätze", bildseite:"rechts",
+  bild:"bilder/langdock-gepaeckband.png", alt:"Gepäckband mit 6 Koffern, Anhänger: Recruiting, Vertrieb, Meetings, Interne Apps, Office, Onboarding",
+  seite:{ punkte:[
+    { kopf:"Recruiting", text:"Lebensläufe in Firmenprofile umwandeln" },
+    { kopf:"Vertrieb", text:"Antworten auf Kundenmails im eigenen Postfach entwerfen" },
+    { kopf:"Meetings", text:"Gespräche ohne Bot transkribieren und zusammenfassen" },
+    { kopf:"Interne Apps", text:"Checklisten und Planer per Chat bauen" },
+    { kopf:"Office", text:"Folien und Dokumente direkt in PowerPoint und Word erstellen" },
+    { kopf:"Onboarding", text:"Agent beantwortet Fragen neuer Mitarbeitender aus dem Handbuch" }
+  ] },
+  notiz:"Quelle: langdock.com/changelog und docs.langdock.com (Agent Builder). Langdock Code (Coding-Agenten in EU-Sandboxes) ist noch Beta." },
+
+/* ---------- Cockpit ---------- */
+{ id:"s-modelle", bereich:"b-restaurant", typ:"zahlen", titel:"Das Modell-Buffet",
+  zahlen:[
+    { feld:"Auswahl",       wert:"43", einheit:"Modelle",       text:"in einem Workspace", farbe:"blau" },
+    { feld:"Vielfalt",      wert:"5",  einheit:"Anbieter",      text:"Google, OpenAI, Anthropic, Mistral, DeepSeek", farbe:"gruen" },
+    { feld:"Europa",        wert:"39", einheit:"von 43",        text:"Modellen mit EU-Version", farbe:"orange" },
+    { feld:"Anbindung",     wert:"82", einheit:"Integrationen", text:"mit 1.727 Aktionen", farbe:"gelb" }
+  ],
+  fazit:"Neue Modelle kommen schnell: Im November 2026 kamen GPT-6.2 und Gemini 4 Neon dazu.",
+  notiz:"Modellnamen aus langdock.com/changelog. Die FAQ der Modellseite nennt zusätzlich Meta, ein Bericht spricht von rund 50 Modellen. Wir nutzen die genaue Zahl der Faktenseite." },
+
+{ id:"s-funktionen", bereich:"b-restaurant", typ:"bild", titel:"Das Funktions-Buffet",
+  bild:"bilder/langdock-buffet.png",
+  alt:"Buffet mit 6 Warmhalteschalen unter dem Banner Funktionen und Feature Buffet, Schilder: Chat, Agenten, Workflows, Apps, Meetings, Code",
+  seite:{ punkte:[
+    { kopf:"Chat", text:"Freigegebene Modelle, Websuche, Bilder, Dateien" },
+    { kopf:"Agenten", text:"Eigene Assistenten für wiederkehrende Aufgaben" },
+    { kopf:"Workflows", text:"KI-Automationen mit Triggern und Agenten-Schritten" },
+    { kopf:"Apps", text:"Interne Werkzeuge bauen und teilen" },
+    { kopf:"Meetings", text:"Notizen und Follow-ups, Transkription ohne Bot" },
+    { kopf:"Code", text:"Beta, Abrechnung nach Verbrauch" }
+  ] },
+  notiz:"Dazu: 82 Integrationen mit 1.727 Aktionen und 120 Triggern, Add-ins für Excel und Outlook, API für eigene Anwendungen. Workflows und API laufen nach API-Preisen, nicht über den Sitzpreis. Quelle: langdock.com/facts. Die Detailtabelle liegt in der Reserve." },
+
+{ id:"s-neu", bereich:"b-restaurant", typ:"tabelle", titel:"Neu seit September", spalten:[13,27,60],
+  kopf:["Datum", "Neuerung", "Was das bringt"],
+  zeilen:[
+    ["18.9.2026", "Composable Workflows", "Workflows rufen andere Workflows auf und arbeiten mit deren Ergebnis weiter. Mehrere Trigger je Workflow."],
+    ["16.11.2026", "Geteilte Workflows, Analytics", "Kolleg:innen nutzen einen Workflow mit eigenen Verbindungen, ohne ihn zu ändern. Analytics zeigt Runs, Erfolgsquote und Kosten."],
+    ["17.11.2026", "Langdock Apps", "Eigene Web-Apps per Beschreibung im Chat bauen, ohne Programmieren, mit eigener Datenbank."],
+    ["18.11.2026", "Langdock für PowerPoint", "Folien direkt in der Präsentation, mit Layouts, Schriften und Farben der Vorlage."],
+    ["19.11.2026", "Langdock für Word", "Schreiben und prüfen direkt in Word, Kommentare beantworten, Änderungen annehmen."],
+    ["20.11.2026", "Langdock Meetings", "Transkription ohne Bot im Call, dazu Zusammenfassung und Follow-ups."]
+  ],
+  notiz:"Quelle: langdock.com/changelog. Eigene Notizen in Meetings werden laut Langdock nie geteilt. Langdock Code steht im Dezember an und ist auf der Preisseite schon als Beta gelistet." },
+
+{ id:"s-datenschutz", bereich:"b-security", typ:"liste", titel:"Security: Hosting in der EU",
+  bild:"bilder/langdock-security.png",
+  alt:"Sicherheitsschleuse am Flughafen mit Schild Security, Hinweis Hosting in der EU und den Siegeln ISO 27001 und SOC 2",
+  punkte:[
+    { kopf:"Hosting", text:"Microsoft Azure, Server in der EU, 39 von 43 Modellen" },
+    { kopf:"Zertifikate", text:"ISO 27001 und SOC 2 Type II" },
+    { kopf:"Kein Training", text:"Laut Langdock nie für Modelltraining genutzt" },
+    { kopf:"AVV", text:"Auftragsverarbeitungsvertrag öffentlich" }
+  ],
+  notiz:"Quellen: langdock.com/security, /facts, /dpa. Frankfurt und EU Data Boundary stehen auf der Faktenseite nicht, nur in Langdocks Nutzungsbedingungen: nicht erneut geprüft, deshalb nicht auf der Folie. Die Zertifikatsdaten sind im Trust Center nicht lesbar gewesen. Nicht gefunden: ISO 42001, BSI C5, TISAX. In neuen Workspaces sind standardmäßig nur EU-gehostete Modelle aktiv." },
+
+{ id:"s-hebel", bereich:"b-security", typ:"zahlen", titel:"Was Langdock unterscheidet",
+  zahlen:[
+    { feld:"Modellfreiheit", wert:"43", einheit:"Modelle", text:"von 5 Anbietern, weniger Lock-in", farbe:"blau" },
+    { feld:"EU-Hosting", wert:"39", einheit:"von 43 in der EU", text:"Standard ist Hosting in der EU", farbe:"gruen" },
+    { feld:"Deployment", wert:"4", einheit:"Wege", text:"SaaS, dazu nur im Enterprise-Tarif: dedizierte Instanz, eigene Cloud, On-Premise", farbe:"orange" },
+    { feld:"Preise", wert:"23,20", einheit:"€", gross:true, text:"Einstieg, öffentliche Listenpreise", farbe:"gelb" },
+    { feld:"Adoption", wert:"2", einheit:"Hilfen", text:"AI Adoption Playbook und Nutzungsanalysen", farbe:"blau" }
+  ],
+  fazit:"Einschätzung: Langdock verkauft nicht nur ein Werkzeug, sondern die Einführung im ganzen Unternehmen.",
+  notiz:"Quelle: langdock.com/facts, docs.langdock.com. SSO, SAML und SCIM sind in jedem Tarif enthalten. Das Fazit ist meine Einordnung." },
+
+{ id:"s-vergleich", bereich:"b-security", typ:"tabelle", titel:"Der Vergleich: Rahmen", hervor:1, spalten:[14,19,17,19,15,16],
+  einleitung:"Langdock netto in Euro, Wettbewerber in US-Dollar, teils aus Sekundärquellen. Langdocks Vergleichsseiten sind Herstellertexte.",
+  kopf:["Kriterium", "Langdock", "ChatGPT Business", "Microsoft 365 Copilot", "Claude Team", "Gemini"],
+  zeilen:[
+    ["Modelle", "43 von 5 Anbietern", "nur OpenAI", "Modellwahl", "nur Anthropic", "nur Google"],
+    ["Einstieg", "23,20 € jährlich, 29 € monatlich", "20 $ (Sekundärquelle)", "21 $ plus M365-Lizenz", "20 $ jährlich, 25 $ monatlich", "ab 14 $ (Business Starter)"],
+    ["Hosting", "EU, eigene Cloud nur Enterprise", "Europa-Datenresidenz (Enterprise)", "EU Data Boundary, Datenresidenz", "nicht geprüft", "nicht geprüft"],
+    ["Zertifikate", "ISO 27001, SOC 2 Type II", "nicht geprüft", "ISO/IEC 27018 (laut Microsoft)", "nicht geprüft", "nicht geprüft"]
+  ],
+  notiz:"Copilot-Aktionspreis 18 $ nur für Bestandskunden mit Microsoft 365 Business, im 1. Jahr, bei jährlicher Zahlung, bis 31.12.2026. Monatlich 25,20 $. Quellen: langdock.com/compare, microsoft.com/copilot/pricing, wearetandem.ai, dupple.com. Lücken bewusst als nicht verifiziert gezeigt." },
+
+{ id:"s-vergleich2", bereich:"b-security", typ:"tabelle", titel:"Der Vergleich: Funktionen", hervor:1, spalten:[14,19,17,19,15,16],
+  einleitung:"Stand Dezember 2026, Herstellerangaben. Manche Funktionen gibt es nur in höheren Tarifen.",
+  kopf:["Funktion", "Langdock", "ChatGPT Business", "Microsoft 365 Copilot", "Claude Team", "Gemini"],
+  zeilen:[
+    ["Agenten", "Agenten", "Workspace-GPTs und Agents", "Agenten, Copilot Studio", "Projekte und Skills", "Gems"],
+    ["Automationen", "Workflows", "nicht geprüft", "Copilot Studio", "nicht geprüft", "Workspace Studio"],
+    ["Meetings", "ohne Bot (Core: 10 pro Monat)", "Record Mode", "Recap in Teams", "nicht geprüft", "Notizen in Meet (ab Standard)"],
+    ["Office", "Word, PowerPoint, Excel, Outlook", "Word, PowerPoint, Excel", "in allen Office-Apps", "Microsoft-365-Connector", "Google Docs, Gmail, Slides"],
+    ["Code", "Code (Beta)", "Codex", "nicht geprüft", "Claude Code", "nicht geprüft"]
+  ],
+  notiz:"Quellen: langdock.com/facts und /changelog, chatgpt.com/business und OpenAI-Release-Notes, microsoft.com/microsoft-365-copilot/business, support.claude.com (Team-Plan), knowledge.workspace.google.com (Gemini). Gemini und Copilot sind tief in ihre eigene Office-Welt eingebaut, das ist ihr Vorteil (Schlussfolgerung)." },
+
+{ id:"s-staerken", bereich:"b-security", typ:"vergleich", titel:"Ehrlich: Stärken und Grenzen",
+  bild:"bilder/langdock-waage.png", alt:"Balkenwaage im Gleichgewicht, links orange Gewichte mit Schild Stärken, rechts blaue Gewichte mit Schild Grenzen",
+  links:{ kopf:"Stärken", punkte:[
+    { kopf:"Weniger Lock-in", text:"Modell wechseln, ohne die Plattform zu wechseln." },
+    { kopf:"Datenschutz", text:"Laut Langdock kein Training mit Kundendaten, AES-256, TLS 1.2+." },
+    { kopf:"SSO, SAML, SCIM", text:"Anmeldung mit dem Firmenkonto, in jedem Tarif." },
+    { kopf:"Transparente Preise", text:"Listenpreise online, günstiger ab 51 Sitzen." }
+  ] },
+  rechts:{ kopf:"Grenzen", punkte:[
+    { kopf:"4 Modelle ohne EU-Version", text:"Admins können sie abschalten." },
+    { kopf:"Google speichert Prompts", text:"Einzelne Google-Modelle bis zu 30 Tage, nur nach Admin-Freigabe." },
+    { kopf:"US-Konzerne im Hintergrund", text:"Die Modelle laufen bei großen US-Cloud-Anbietern." },
+    { kopf:"Mehrere Kostenebenen", text:"Sitze, dazu Workflows, API und Code nach Verbrauch." }
+  ] },
+  notiz:"Schlussfolgerung: Weniger tief in Office integriert als Copilot oder Gemini. Preisumstellungen 2026: erst Business, ab November Core und Work. Budget früh absichern." },
+
+{ id:"s-preise", bereich:"b-ticket", typ:"karten", titel:"Die Tarife", kartenklasse:"tarife",
+  einleitung:"Pro Person und Monat, netto, jährliche Zahlung, erste 50 Sitze. Chat, Agenten, Skills, Integrationen, SSO und SCIM sind in jedem Tarif.",
+  karten:[
+    { kuerzel:"23,20\u00a0€", titel:"Core", text:"Der Einstieg. Monatlich 29\u00a0€.", farbe:"blau",
+      punkte:["10 Meetings pro Person und Monat", "2.500 Workflow-Runs pro Monat", "Apps teilen mit bis zu 5 Personen", "Governance nur bis 1.1.2027"] },
+    { kuerzel:"31,20\u00a0€", titel:"Work", text:"Für Teams, die automatisieren. Monatlich 39\u00a0€.", farbe:"gruen",
+      punkte:["Meetings unbegrenzt (Fair Use)", "10.000 Workflow-Runs pro Monat", "Apps unbegrenzt teilen", "Governance dauerhaft"] },
+    { kuerzel:"ab 99\u00a0€", titel:"Max-Sitz", text:"Zusatz-Sitz für Power-User, in Core oder Work.", farbe:"orange",
+      punkte:["5-fache Nutzung eines Standard-Sitzes", "Core Max 99\u00a0€, Work Max 109\u00a0€", "monatlich 119\u00a0€ oder 129\u00a0€"] },
+    { kuerzel:"individuell", titel:"Enterprise", text:"Für Rollouts ab 1.000 Nutzenden.", farbe:"gelb",
+      punkte:["Alles aus Work", "Eigene Bereitstellung möglich", "Individueller Support"] }
+  ],
+  notiz:"Workflow-Pakete 449 € oder 999 € pro Workspace und Monat für 40.000 oder 100.000 Runs, nicht genutzte Runs verfallen. Meetings in Work: Fair Use bis 60 Stunden pro Woche. Tokenkosten in Workflows und API extra, Code nach Verbrauch. Monatspreise für Max stehen auf langdock.com/facts. Testphase 7 Tage kostenlos ohne Kreditkarte. Quelle: langdock.com/pricing, geprüft 7.12.2026." },
+
+{ id:"s-staffel", bereich:"b-ticket", typ:"zahlen", titel:"Die Preistreppe (Core, jährlich)",
+  zahlen:[
+    { feld:"1 bis 50 Sitze",    wert:"23,20", einheit:"€", gross:true, text:"pro Person und Monat", farbe:"blau" },
+    { feld:"51 bis 250 Sitze",  wert:"19,20", einheit:"€", gross:true, text:"pro Person und Monat", farbe:"gruen" },
+    { feld:"251 bis 550 Sitze", wert:"15,20", einheit:"€", gross:true, text:"pro Person und Monat", farbe:"orange" },
+    { feld:"ab 551 Sitze",      wert:"12,80", einheit:"€", gross:true, text:"pro Person und Monat", farbe:"gelb" }
+  ],
+  fazit:"Rechenbeispiel: 100 Personen auf Core kosten 2.120 € im Monat, im Schnitt 21,20 € je Person.",
+  notiz:"Die Rechnung ist eine eigene Ableitung: 50 mal 23,20 plus 50 mal 19,20. Zum Vergleich: 100 Copilot-Business-Lizenzen kosten 2.100 $ im Monat zum Listenpreis, plus Microsoft-365-Lizenz." },
+
+/* ---------- Abflug ---------- */
+{ id:"s-cockpit", bereich:"b-cockpit", typ:"bild", titel:"Das Admin-Cockpit",
+  einleitung:"8 Instrumente steuern den Workspace. Die nächsten 2 Folien erklären sie.",
+  bild:"bilder/langdock-admin-cockpit.png", alt:"Cockpit mit 8 nummerierten Anzeigen: 1 Mitglieder, 2 Rollen, 3 Gruppen, 4 Sicherheit, 5 Modelle, 6 Produktzugriff, 7 Kosten, 8 Überblick",
+  notiz:"Kurz durchgehen: 1 bis 4 regeln, wer rein darf und was jemand darf. 5 bis 8 regeln, was genutzt wird und was es kostet. Quelle: docs.langdock.com (Workspace Setup)." },
+
+{ id:"s-admin1", bereich:"b-cockpit", typ:"karten", titel:"Die Instrumente: Zugang und Rollen",
+  einleitung:"Was Admins in den Workspace-Einstellungen steuern.",
+  karten:[
+    { kuerzel:"1", titel:"Mitglieder", text:"Einladen, Rollen ändern, eigene Rollen und Zusatzrechte vergeben, Max-Sitze zuordnen.", farbe:"blau" },
+    { kuerzel:"2", titel:"Rollen", text:"Admin, Editor, Member plus eigene Rollen. Analytics sehen standardmäßig nur Admins.", farbe:"gruen" },
+    { kuerzel:"3", titel:"Gruppen", text:"Teams und Abteilungen, Abgleich per SCIM, eigene Rechte. Achtung: per SCIM standardmäßig Editor.", farbe:"orange" },
+    { kuerzel:"4", titel:"Sicherheit", text:"SAML 2.0 und SCIM, Zugang per E-Mail-Domain, IP-Beschränkungen, Einladungsrechte.", farbe:"gelb" }
+  ],
+  notiz:"Analytics-Recht lässt sich per Zusatzrecht, eigener Rolle oder an Gruppen-Admins vergeben. SCIM-Gruppenmitglieder bekommen standardmäßig die Rolle Editor, deshalb die Standardrolle je Gruppe prüfen. SCIM setzt eingerichtetes SAML voraus, unterstützt ist Microsoft Entra ID. SSO, SAML und SCIM sind in jedem Tarif enthalten. Quellen: docs.langdock.com (Workspace Setup, Permissions, SCIM), langdock.com/facts." },
+
+{ id:"s-admin2", bereich:"b-cockpit", typ:"karten", titel:"Die Instrumente: Modelle, Daten, Kosten",
+  einleitung:"Damit bleiben Nutzung, Daten und Kosten im Rahmen.",
+  karten:[
+    { kuerzel:"5", titel:"Modelle", text:"Standardmodelle für Chat, Bilder und Embeddings festlegen, Modelle an- und abschalten.", farbe:"blau" },
+    { kuerzel:"6", titel:"Produktzugriff", text:"Chat, Agenten, Workflows, Deep Research und Wissen für alle, für Rollen oder Gruppen freigeben. Aufbewahrungsdauer der Chats festlegen.", farbe:"gruen" },
+    { kuerzel:"7", titel:"Kosten", text:"Ausgabelimit für Extra-Nutzung, Limits je Plan, Abrechnung und Rechnungen.", farbe:"orange" },
+    { kuerzel:"8", titel:"Überblick", text:"Analytics zur Nutzung. Governance: Überblick über Agenten und Skills, Freigabe für erweitertes Teilen.", farbe:"gelb" }
+  ],
+  notiz:"Governance: Laut Preisseite in Work enthalten, in Core bis 1. Januar 2027. Die Doku nennt Governance ein kostenpflichtiges Add-on, kostenlos bis 1. Januar 2027. Diesen Widerspruch offen ansprechen. Für eigene Werkzeuge gibt es User Management API, Audit Logs API und Governance API. Quellen: docs.langdock.com (Workspace, Workspace Setup), langdock.com/facts." },
+
+{ id:"s-rollout", bereich:"b-cockpit", typ:"karten", titel:"Die Crew: Wer macht was",
+  einleitung:"Admin, Editor, Member sind Rollen in Langdock. KI-Owner und Champions sind Rollen im Rollout.",
+  karten:[
+    { kuerzel:"Admin", titel:"Kapitän", text:"Voller Zugriff auf Einstellungen, Nutzerverwaltung und alle Funktionen.", farbe:"blau" },
+    { kuerzel:"KI-Owner", titel:"Erster Offizier", text:"Mindestens eine Person, deren Hauptjob die KI-Einführung ist.", farbe:"gruen" },
+    { kuerzel:"Editor", titel:"Purser", text:"Moderiert gemeinsame Inhalte und öffentliche Gruppen, unterstützt Nutzende.", farbe:"orange" },
+    { kuerzel:"Champions", titel:"Flug\u00adbegleitung", text:"1 bis 2 je Abteilung, zeigen eigene Use Cases und helfen im Alltag.", farbe:"gelb" },
+    { kuerzel:"Member", titel:"Passagiere", text:"Standardmäßig dürfen alle Agenten und Workflows bauen und teilen.", farbe:"weiss" }
+  ],
+  notiz:"Die Zuordnung zur Flugzeug-Crew ist meine Metapher. Rollen Admin, Editor, Member: docs.langdock.com (Permissions). KI-Owner (AI Owner): Rollout Setup. Champions, Kickoff in Woche 1 (45 bis 60 Minuten) und Erfolg messen (aktive Nutzende, gesendete Prompts): Rollout-Playbook. Schlussfolgerung: Betriebsrat früh einbinden, KI-Richtlinie veröffentlichen, Schulungen für Art. 4 AI Act dokumentieren." },
+
+{ id:"s-checkliste", bereich:"b-cockpit", typ:"checkliste", titel:"Die Start-Checkliste",
+  kopf:"Startcheckliste Langdock",
+  punkte:[
+    { kopf:"Registrieren", text:"app.langdock.com/signup, 7\u00a0Tage testen" },
+    { kopf:"Workspace anlegen", text:"Name, Logo, Firmenbeschreibung" },
+    { kopf:"Sicherheit einstellen", text:"Domain-Zugang, IP-Regeln, SAML und SCIM vor dem Rollout" },
+    { kopf:"Modelle wählen", text:"Standardmodell setzen, nur gewünschte aktivieren" },
+    { kopf:"Funktionen freigeben", text:"Websuche, Bilder, Memory, Aufbewahrung" },
+    { kopf:"Nutzende einladen", text:"Manuell, per Domain, SCIM oder API" },
+    { kopf:"Rollen und Gruppen", text:"Standardrolle prüfen, bei SCIM sonst Editor" },
+    { kopf:"Ersten Agenten bauen", text:"Enger Zweck, klare Anweisungen, testen, teilen" },
+    { kopf:"Integrationen verbinden", text:"SharePoint, Drive, Jira, HubSpot, Outlook" },
+    { kopf:"Bibliothek und Tarif", text:"Prompts teilen, dann den Tarif wählen" }
+  ],
+  fuss:"Alle Punkte abgehakt? Dann Startfreigabe.",
+  notiz:"Die Haken erscheinen nacheinander. Bei SCIM gibt es keine Einladungsmail. Jährlich spart bei Core und Work 20 Prozent. Tipp aus der Doku: Ein guter erster Agent hat einen engen Zweck, klare Anweisungen, wenig Wissen und wenige Tools. Quellen: docs.langdock.com (Agent Builder, SCIM, Billing)." },
+
+{ id:"s-start", bereich:"b-abflug", typ:"kernaussage", titel:"Du bist startklar",
+  satz:"Du kennst jetzt Plattform, Preise, Sicherheit, Crew und Start-Checkliste.",
+  unter:"Starte mit einem engen Anwendungsfall und einer kleinen Gruppe. Dann ausbauen.",
+  notiz:"Zusammenfassung. Alternative zur Folie Dein Take-off: eine von beiden ausblenden." },
+
+{ id:"s-test", bereich:"b-abflug", typ:"kernaussage", titel:"Dein Take-off", grafik:"bordkarte",
+  satz:"7 Tage kostenlos testen, ohne Kreditkarte, mit allen Funktionen.",
+  unter:"Laut Preisseite mit 10\u00a0€ Testguthaben für Modelle. Dein Team kannst Du einladen.",
+  notiz:"Call to Action: app.langdock.com/signup. Quelle: langdock.com/pricing. Alternative zur Folie Du bist startklar: eine von beiden ausblenden." },
+
+{ id:"s-dank", bereich:"b-abflug", typ:"dank", titel:"Dank",
+  zeile:"Danke für Deine Zeit",
+  leitsatz:"Eine Plattform, alle Modelle, Hosting in der EU.",
+  unterzeile:"Ich freue mich auf Deine Fragen",
+  wer:"Ingo Günther", anlass:"KI Academy Leipzig", datum:"7. Dezember 2026",
+  notiz:"Stehen lassen, Fragen abwarten. Danach bei Bedarf ins Fundbüro." },
+
+/* ---------- Fundbüro ---------- */
+{ id:"a-quellen", bereich:"anhang", typ:"quellen", titel:"Quellen: Langdock", pdf:true,
+  quellen:[
+    { text:"Preise (geprüft 7.12.2026)", url:"https://langdock.com/pricing" },
+    { text:"Fakten", url:"https://langdock.com/facts" },
+    { text:"Security", url:"https://langdock.com/security" },
+    { text:"Changelog", url:"https://langdock.com/changelog" },
+    { text:"Fallstudie Merck", url:"https://langdock.com/customer-stories/merck" },
+    { text:"Fallstudie Hofmann Personal", url:"https://langdock.com/customer-stories/hofmann-personal" },
+    { text:"Fallstudie Personio", url:"https://langdock.com/customer-stories/personio" },
+    { text:"Dokumentation", url:"https://docs.langdock.com/" },
+    { text:"Vergleich mit ChatGPT Enterprise (Herstellertext)", url:"https://langdock.com/compare/chatgpt-enterprise" }
+  ],
+  vermerk:"Recherche und Aufbereitung: Ingo Günther, KI Academy Leipzig, Stand 7. Dezember 2026.",
+  notiz:"Pflichtblatt am Schluss." },
+
+{ id:"a-quellen2", bereich:"anhang", typ:"quellen", titel:"Quellen: Presse und Dritte", pdf:true,
+  quellen:[
+    { text:"Handelsblatt: Langdock verlegt Sitz nach Deutschland", url:"https://www.handelsblatt.com/technik/it-internet/gegen-den-trend-ki-start-up-langdock-verlegt-sitz-nach-deutschland/100254967.html" },
+    { text:"CIO: Cloud Act, Langdock flieht nach Deutschland", url:"https://www.cio.de/article/4222646/cloud-act-ki-start-up-langdock-flieht-nach-deutschland.html" },
+    { text:"Inside VC: 50 Mio. ARR mit 3,5 Mio. Kapital", url:"https://insidevc.beehiiv.com/p/langdock-hits-50m-arr-on-3-5m-raised-only-49-fofs-back-emerging-managers-2017-fund-irrs-fall" },
+    { text:"ARR Club: Langdock", url:"https://www.arr.club/langdock" },
+    { text:"Y Combinator: Langdock", url:"https://www.ycombinator.com/companies/langdock" },
+    { text:"CODE University: Gründergeschichte", url:"https://code.berlin/en/blog/code-success-stories-langdock/" },
+    { text:"Microsoft: Copilot-Preise", url:"https://www.microsoft.com/en-us/copilot/pricing/business" }
+  ],
+  vermerk:"Wachstumszahlen und Kundenzahlen stammen aus Gründerangaben und Medienberichten.",
+  notiz:"Pflichtblatt am Schluss." },
+
+{ id:"a-grenzen", bereich:"anhang", typ:"tabelle", titel:"Was nicht belegt ist", pdf:true,
+  einleitung:"Diese Punkte konnte ich nicht an Primärquellen bestätigen.",
+  kopf:["Punkt", "Stand der Prüfung", "Folge für den Vortrag"],
+  zeilen:[
+    ["Wachstumszahlen", "Gründer-Posts und Medienberichte, keine geprüften Abschlüsse", "als Angabe kennzeichnen"],
+    ["Kundenzahl", "13.000 (September) gegen 15.000 (Webseite, ohne Datum)", "13.000 nennen"],
+    ["Testguthaben", "10 € (Preisseite) gegen 5 € (Faktenseite)", "Preisseite nennen, als Angabe kennzeichnen"],
+    ["Trust Center", "technisch nicht lesbar, Zertifikatsdaten nicht gesehen", "nur ISO 27001 und SOC 2 nennen"],
+    ["Rechenzentrum", "Status des eigenen Rechenzentrums offen", "nur als Ankündigung"],
+    ["Wettbewerberpreise", "teils Sekundärquellen, in US-Dollar", "als Listenpreis kennzeichnen"],
+    ["Governance", "Preisseite: in Work enthalten. Doku: Add-on, kostenlos bis 1.1.2027", "beide Angaben nennen, vor Kauf klären"]
+  ],
+  notiz:"Pflichtblatt. Nur auf Nachfrage zeigen." },
+
+{ id:"a-funktionen", bereich:"anhang", typ:"tabelle", titel:"Reserve: Funktionen im Detail", reserve:true,
+  kopf:["Bereich", "Was Du bekommst"],
+  zeilen:[
+    ["Agenten", "Eigene Assistenten mit Anweisungen, Wissen, Skills und Aktionen, Erstellung per Agent Builder"],
+    ["Workflows", "Trigger, Agent-Knoten, Code- und HTTP-Knoten, Retries, Analytics, verschachtelte Workflows"],
+    ["Wissen", "Knowledge-Ordner, synchronisierte Ordner aus SharePoint und Confluence"],
+    ["Governance", "Inventar aller Agenten und Apps, Freigabe vor dem Teilen, Compliance-Regeln"],
+    ["Admin", "Rollen, Gruppen, Domain-Zugang, IP-Beschränkung, Datenaufbewahrung, Analytics"],
+    ["API", "Modell-API, Agents API, User Management API, Audit Logs API, Governance API"]
+  ],
+  notiz:"Nur für die Fragerunde. Quelle: docs.langdock.com." }
+];
+
+const DETAIL_IM_RUNDGANG = false;
+
+const GRAFIKEN = {
+  bordkarte: `<img src="bilder/langdock-boarding.png" alt="Bordkarte von Schatten-KI nach Langdock, Gate 1 Konto anlegen, 7 Tage gratis" style="height:400px;width:auto;display:block;margin:0 auto">`,
+  wachstum: `<svg class="grafik" viewBox="0 0 1600 900" role="img" aria-label="Liniendiagramm Jahresumsatz Langdock">
+    <rect x="0" y="0" width="1600" height="900" fill="#fff"/>
+    <line x1="140" y1="800" x2="1520" y2="800" stroke="#1B3A5F" stroke-width="6"/>
+    <line x1="140" y1="800" x2="140" y2="60" stroke="#1B3A5F" stroke-width="6"/>
+    <g stroke="#ddd" stroke-width="3"><line x1="140" y1="560" x2="1520" y2="560"/><line x1="140" y1="320" x2="1520" y2="320"/><line x1="140" y1="80" x2="1520" y2="80"/></g>
+    <polyline points="300,788 560,680 820,560 1080,320 1340,140" fill="none" stroke="#F08223" stroke-width="12" stroke-linejoin="round" stroke-linecap="round"/>
+    <g fill="#1B3A5F" font-family="Arimo, Arial">
+      <circle cx="300" cy="788" r="20"/><circle cx="560" cy="680" r="20"/><circle cx="820" cy="560" r="20"/><circle cx="1080" cy="320" r="20"/><circle cx="1340" cy="140" r="20"/>
+      <g font-size="46" font-weight="700" text-anchor="middle"><text x="300" y="750">1</text><text x="560" y="642">10</text><text x="820" y="522">20</text><text x="1080" y="282">40</text><text x="1340" y="102">55</text></g>
+      <g font-size="36" text-anchor="middle"><text x="300" y="850">Okt 2024</text><text x="560" y="850">Okt 2025</text><text x="820" y="850">Mär 2026</text><text x="1080" y="850">Jun 2026</text><text x="1340" y="850">Sep 2026</text></g>
+      <g font-size="32" text-anchor="end"><text x="120" y="572">20</text><text x="120" y="332">40</text><text x="120" y="92">60</text></g>
+    </g></svg>`
+};
+
+const INTRO_VIDEO = "";
+
+/* =====================================================================
+   AB HIER TECHNIK – für Inhalte nichts ändern
+   ===================================================================== */
+
+/* Begriffe je Bild. Neues Bild: Eintrag hier plus CSS-Block body.bild-… oben. */
+const BILDER = {
+  museum:    { ganzes:"Haus",      bereich:"Raum",    station:"Exponat",     nrWort:"Station", anhang:"Archiv",   weg:"Rundgang",   schild:true },
+  stadtplan: { ganzes:"Stadt",     bereich:"Viertel", station:"Haltestelle", nrWort:"Halt",    anhang:"Depot",    weg:"Linie" },
+  flughafen: { ganzes:"Flughafen", bereich:"Terminal", station:"Gate", nrWort:"Gate", anhang:"Fundbüro", weg:"Rollweg" },
+  netz:      { ganzes:"Netz",      bereich:"Schicht", station:"Knoten",      nrWort:"Knoten",  anhang:"Speicher", weg:"Signalweg" },
+  landkarte: { ganzes:"Karte",     bereich:"Region",  station:"Etappe",      nrWort:"Etappe",  anhang:"Lager",    weg:"Route" },
+  leinwand:  { ganzes:"Überblick", bereich:"Kapitel", station:"Folie",       nrWort:"Folie",   anhang:"Anhang",   weg:"Ablauf" }
+};
+const BILD_AKTIV = (() => { try { const b = new URLSearchParams(location.search).get("bild"); return BILDER[b] ? b : BILD; } catch(_) { return BILD; } })();
+const W = BILDER[BILD_AKTIV];
+document.body.classList.add("bild-" + BILD_AKTIV);
+
+const ST_B = 1600, ST_H = 900, LUECKE = 200, RAND = 200, KOPF = 380, FUSS = 140, B_LUECKE = 1300;
+const $ = s => document.querySelector(s);
+const welt = $("#welt"), buehne = $("#buehne");
+const bereichVon = id => BEREICHE.find(b => b.id === id);
+const stVon = id => STATIONEN.find(s => s.id === id);
+const istAnhang = s => { const b = s && bereichVon(s.bereich); return !!(b && b.anhang); };
+
+/* Nummern aus der Reihenfolge: Stationen im Rundgang 1…n, Anhang A1…An in Listenreihenfolge. */
+const NR = {};
+(() => {
+  let n = 0; RUNDGANG.forEach(x => { const s = stVon(x); if (s && !istAnhang(s) && !NR[s.id]) NR[s.id] = String(++n); });
+  let a = 0; STATIONEN.filter(istAnhang).forEach(s => NR[s.id] = "A" + (++a));
+  STATIONEN.forEach(s => { if (!NR[s.id]) NR[s.id] = "–"; });
+})();
+const ANZAHL = Object.values(NR).filter(v => /^\d/.test(v)).length;
+
+function fmt(t){
+  if (t == null) return "";
+  let s = String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+      .replace(/&lt;br&gt;/g,"<br>").replace(/&lt;(\/?b)&gt;/g,"<$1>");
+  s = s.replace(/\[([^\]]*)\]/g, (m,x) => `<span class="ph">${x.trim() || "…"}</span>`);
+  s = s.replace(/\{([^}]*)\}/g, '<span class="vs">$1</span>');
+  return s;
+}
+const nurText = t => fmt(t).replace(/<[^>]+>/g, "");
+const liste = p => { const ps = p || [], mitKopf = ps.some(x => x && typeof x === "object");
+  return `<ul${mitKopf ? ' class="merkmale"' : ""}>${ps.map(x => typeof x === "object" && x
+    ? `<li><b>${fmt(x.kopf)}</b>${fmt(x.text)}</li>` : `<li>${fmt(x)}</li>`).join("")}</ul>`; };
+const einl = s => s.einleitung ? `<p class="einleitung">${fmt(s.einleitung)}</p>` : "";
+
+function rahmen(s){
+  const inhalt = s.grafik && GRAFIKEN[s.grafik] ? GRAFIKEN[s.grafik]
+    : `<img src="${s.bild || ""}" alt="${nurText(s.alt || s.titel)}" data-datei="${s.bild || ""}">`;
+  return `<figure class="rahmen zoombar"><div class="bildbox">${inhalt}${punkteHTML(s.punkte)}</div></figure>`;
+}
+function punkteHTML(ps){
+  if (!ps || !ps.length) return "";
+  return `<div class="punkte">${ps.map((p,i) => `<button type="button" class="punkt" data-nr="${i}" style="left:${p.x}%;top:${p.y}%" aria-label="${nurText(p.name)}"></button>
+    <div class="blase ${p.seite || "links"}" data-nr="${i}" style="left:${p.x}%;top:${p.y}%">
+      <b class="blase-name">${fmt(p.name)}</b>${p.marke ? `<span class="blase-marke">${fmt(p.marke)}</span>` : ""}
+      <div class="blase-text">${fmt(p.text)}</div>${Object.entries(p.klein || {}).map(([k,v]) =>
+        `<div class="blase-klein"><i>${fmt(k)}:</i> ${fmt(v)}</div>`).join("")}</div>`).join("")}</div>`;
+}
+function zahlHTML(z){
+  const m = /^(\D*?)(\d+(?:,\d+)?)(.*)$/.exec(z.wert);
+  const d = m ? `data-pre="${m[1]}" data-num="${m[2]}" data-post="${m[3]}"` : "";
+  return `<div class="zahl f-${z.farbe || "blau"}">${z.feld ? `<div class="feld">${fmt(z.feld)}</div>` : ""}${z.gross
+      ? `<div class="wert-zeile"><div class="wert" ${d} data-ende="${z.wert}">${fmt(z.wert)}</div><span class="wert-einh">${fmt(z.einheit)}</span></div>`
+      : `<div class="wert" ${d} data-ende="${z.wert}">${fmt(z.wert)}</div><div class="einheit">${fmt(z.einheit)}</div>`}<div class="text">${fmt(z.text)}</div></div>`.replace(/^/, z.erkl ? '<div class="zahl-spalte">' : "") + (z.erkl ? `<p class="zahl-erkl">${fmt(z.erkl)}</p></div>` : "");
+}
+const DREH = ["-2.6deg","1.7deg","-1deg","2.9deg","-1.9deg","0.9deg","-3.1deg"], VX = ["-14px","9px","16px","-8px","4px"], VY = ["10px","-12px","14px","-6px"];
+function zsKarte(b, s, id){
+  const k = b.karte;
+  const f = k.felder || ["Was geschieht", "Mit wem", "Woran man es merkt"];
+  return `<div class="rkarte" data-karte="${id}"><div class="rk-kopf"><b>${fmt(s.name)}</b> · ${k.kopf ? fmt(k.kopf) : `Monat ${b.von} bis ${b.bis}`}</div>
+    <h3 class="rk-titel">${fmt(k.titel || b.text)}</h3><div class="rk-koerper${k.bedingung ? " drei" : ""}">
+    <div class="rk-links"><div class="rk-feld">${fmt(f[0])}</div>${liste(k.tun)}</div>
+    ${k.bedingung ? `<div class="rk-mitte"><div class="rk-feld">${fmt(f[3] || "Voraussetzung")}</div>${liste(k.bedingung)}</div>` : ""}
+    <div class="rk-rechts"><div><div class="rk-feld">${fmt(f[1])}</div>${fmt(k.wer)}</div><div><div class="rk-feld">${fmt(f[2])}</div>${fmt(k.ergebnis)}</div></div>
+    </div></div>`;
+}
+function tabelle(kopf, zeilen, hervor, spalten){
+  return `<table class="tab${spalten ? " fest" : ""}">${spalten ? `<colgroup>${spalten.map(w => `<col style="width:${w}%">`).join("")}</colgroup>` : ""}<thead><tr>${kopf.map(k => `<th>${fmt(k)}</th>`).join("")}</tr></thead><tbody>${
+    zeilen.map(z => `<tr>${z.map((c,i) => `<td${i === hervor ? ' class="hervor"' : ""}>${fmt(c)}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+}
+
+/* Adressen dürfen :raum enthalten, zum Beispiel "/show/:raum" für die Beamer-Ansicht eines Live-Raums.
+   Der Code kommt aus der Adresse des Rundgangs: rundgang.html?raum=ABC123 */
+const RAUM = (() => { try { return new URLSearchParams(location.search).get("raum") || ""; } catch(_) { return ""; } })();
+const adresseMitRaum = a => String(a || "").replace(":raum", encodeURIComponent(RAUM) || "RAUMCODE-FEHLT");
+
+/* Die Folientypen. Jeder Typ steht für eine Art von Aussage (siehe references/folientypen.md). */
+const TYPEN = {
+  titel: s => `<div class="titelkarte"><div class="tk-zeile">${fmt(s.zeile)}</div><div class="tk-leitsatz">${fmt(s.leitsatz)}</div>
+    <div class="tk-unter">${fmt(s.unterzeile)}</div><div class="tk-deko"></div><div class="tk-wer">${fmt(s.wer)}</div>
+    <div class="tk-anlass">${fmt(s.anlass)}</div><div class="tk-datum">${fmt(s.datum)}</div></div>`,
+  dank: s => TYPEN.titel(s).replace('class="titelkarte"', 'class="titelkarte dank"'),
+  agenda: s => {
+    const folge = bereichsFolge().filter(id => !(s.ohne || []).includes(id));
+    if (BILD_AKTIV === "flughafen") return abflugTafel(folge);
+    return `<div class="agenda">${folge.map((id, i) => { const b = bereichVon(id);
+      return `${i ? '<div class="ag-pfeil" aria-hidden="true">→</div>' : ""}<div class="ag-karte" style="--flaeche:${b.farbe}">
+        <div class="ag-nr">${fmt(W.bereich)} ${i + 1}<br>${b.agIds ? nrGruppe(b.agIds) : nrBereich(id)}</div><div class="ag-name">${fmt(b.agName || b.name).replace("Abflughalle","Abflug-<br>halle")}</div>
+        <div class="ag-frage">${fmt(b.agFrage || b.frage)}</div><div>${fmt(b.agPlan || b.plan)}</div></div>`; }).join("")}</div>`;
+  },
+  kernaussage: s => `<div class="kern${s.grafik ? " mit-grafik" : ""}"><p class="kern-satz">${fmt(s.satz)}</p>${s.unter ? `<p class="kern-unter">${fmt(s.unter)}</p>` : ""}${s.punkte ? liste(s.punkte) : ""}${s.grafik && GRAFIKEN[s.grafik] ? `<div class="kern-grafik">${GRAFIKEN[s.grafik]}</div>` : ""}</div>`,
+  liste: s => `${einl(s)}<div class="liste"><div class="liste-text">${liste(s.punkte)}</div>${s.bild || s.grafik ? rahmen(s) : ""}</div>`,
+  bild: s => `${einl(s)}<div class="bildflaeche${s.seite ? " mit-seite" : ""}${s.bildseite === "rechts" ? " rechts" : ""}">${rahmen(s)}${s.seite
+    ? `<div class="bild-seite">${s.seite.kopf ? `<div class="seite-kopf">${fmt(s.seite.kopf)}</div>` : ""}${liste(s.seite.punkte)}</div>` : ""}</div>`,
+  zahlen: s => `${einl(s)}<div class="zahlen${(s.zahlen || []).length > 4 ? " viele" : ""}">${(s.zahlen || []).map(zahlHTML).join("")}</div>${
+    s.fazit ? `<p class="fazit">${fmt(s.fazit)}</p>` : ""}`,
+  optionen: s => `${einl(s)}<div class="optionen">${(s.optionen || []).map(o => `<div class="option${o.empfohlen ? " empfohlen" : ""}">${
+    o.band ? `<span class="band">${fmt(o.band)}</span>` : ""}<div class="option-titel">${fmt(o.titel)}</div><div>${fmt(o.text)}</div>${o.punkte ? liste(o.punkte) : ""}</div>`).join("")}</div>`,
+  checkliste: s => `${einl(s)}<div class="checkliste"><div class="cl-kopf"><span>${fmt(s.kopf || "Checkliste")}</span><span>${(s.punkte || []).length} Punkte</span></div>
+    <div class="cl-liste">${(s.punkte || []).map((p, i) => `<div class="cl-zeile" style="--i:${i}"><span class="cl-box" aria-hidden="true"></span><span class="cl-nr">${i + 1}</span><div><div class="cl-titel">${fmt(p.kopf)}</div><div class="cl-text">${fmt(p.text)}</div></div></div>`).join("")}</div>
+    ${s.fuss ? `<div class="cl-fuss">${fmt(s.fuss)}</div>` : ""}</div>`,
+  karten: s => `${einl(s)}<div class="karten${s.kartenklasse ? " " + s.kartenklasse : ""}">${(s.karten || []).map(k => `<div class="karte f-${k.farbe || "weiss"}${k.symbol ? " mit-symbol" : ""}">${
+    k.kuerzel ? `<span class="kuerzel">${fmt(k.kuerzel)}</span>` : ""}<div class="karte-titel">${fmt(k.titel)}</div><div>${fmt(k.text)}</div>${k.punkte ? liste(k.punkte) : ""}${k.symbol && SYMBOLE[k.symbol] ? `<div class="k-symbol">${SYMBOLE[k.symbol]}</div>` : ""}</div>`).join("")}</div>`,
+  vergleich: s => `${einl(s)}<div class="vergleich"><div class="vg-seite vg-links"><div class="seite-kopf">${fmt(s.links.kopf)}</div>${liste(s.links.punkte)}</div>
+    ${s.bild ? `<div class="vg-bild"><img src="${s.bild}" alt="${fmt(s.alt || "")}"></div>` : '<div class="vg-pfeil" aria-hidden="true">→</div>'}<div class="vg-seite vg-rechts"><div class="seite-kopf">${fmt(s.rechts.kopf)}</div>${liste(s.rechts.punkte)}</div></div>`,
+  zeitstrahl: s => {
+    const p = m => (m / s.monate * 100) + "%", karten = [];
+    const ticks = []; for (let m = 0; m <= s.monate; m++) ticks.push(`<div class="tick" style="left:${p(m)}">${m}</div>`);
+    const balken = (b, sp, si, bi) => { const id = `k${si}_${bi}`, hat = !!b.karte;
+      if (hat) karten.push(zsKarte(b, sp, id));
+      const lage = `style="left:${p(b.von)};width:calc(${p(b.bis - b.von)} - 6px)"`;
+      return hat ? `<button type="button" class="balken f-${b.farbe || "blau"} hat-karte" data-karte="${id}" aria-label="${nurText(b.text)}" ${lage}>${fmt(b.text)}</button>`
+                 : `<div class="balken f-${b.farbe || "blau"}" ${lage}>${fmt(b.text)}</div>`; };
+    return `${einl(s)}<div class="zs${s.zoom === false ? "" : " zoombar"}${s.unten ? " mit-unten" : ""}"><div class="zs-namen">${s.spuren.map(sp => `<div>${fmt(sp.name)}</div>`).join("")}</div>
+      <div class="zs-bahn"><div class="zs-inhalt"><div class="phasen">${(s.phasen || []).map(ph =>
+        `<div class="phase f-${ph.farbe || "blau"}" style="left:${p(ph.von)};width:calc(${p(ph.bis - ph.von)} - 4px)">${fmt(ph.name)}</div>`).join("")}</div>
+        <div class="ticks">${ticks.join("")}</div>
+        ${s.spuren.map((sp, si) => `<div class="spur">${(sp.balken || []).map((b, bi) => balken(b, sp, si, bi)).join("")}</div>`).join("")}
+        ${(s.meilensteine || []).map(m => `<div class="ms" style="left:${p(m.monat)};height:${s.spuren.length * (s.unten ? 62 : 78) + 12}px"></div><div class="ms-marke" style="left:${p(m.monat)};top:${s.spuren.length * (s.unten ? 62 : 78) + 110}px"><b>${fmt(m.kuerzel)}</b><br>${fmt(m.text)}</div>`).join("")}
+      </div></div>${karten.join("")}</div>${s.unten ? `<div class="zs-unten">${s.unten.map((u, i) => `<div class="zs-u" style="--i:${i}"><div class="zs-u-kopf"><b>${fmt(u.kuerzel)}</b><span>Monat ${fmt(u.monat)} · ${fmt(u.titel)}</span></div>${liste(u.punkte)}${u.signal ? `<div class="zs-u-signal">${fmt(u.signal)}</div>` : ""}</div>`).join("")}${s.regel ? `<div class="zs-u zs-regel" style="--i:${s.unten.length + 1}">${fmt(s.regel)}</div>` : ""}</div>` : ""}`;
+  },
+  tabelle: s => `${einl(s)}<div class="tab-rahmen${s.zoom ? " zoombar" : ""}">${tabelle(s.kopf, s.zeilen, s.hervor, s.spalten)}</div>`,
+  zitat: s => `<div class="zitat"><div><div class="zitat-blase">„${fmt(s.zitat)}“</div><div class="zitat-wer">${fmt(s.wer)}<span>${fmt(s.rolle)}</span></div></div>
+    ${s.deutung ? `<div class="zitat-deutung"><div class="seite-kopf">${fmt(s.deutung.kopf)}</div>${liste(s.deutung.punkte)}</div>` : ""}</div>`,
+  pinnwand: s => `<div class="pinnwand">${(s.zettel || []).map((z, i) => `<div class="zettel f-${z.farbe || "gelb"}" style="--dreh:${DREH[i % DREH.length]};--vx:${VX[i % VX.length]};--vy:${VY[i % VY.length]}">${fmt(z.text)}</div>`).join("")}</div>`,
+  einbettung: s => String(s.adresse || "").includes(":raum") && !RAUM
+    ? `${einl(s)}<div class="einbettung"><div class="eb-ohne-raum"><b>Kein Live-Raum verbunden</b>
+        <form class="eb-raum-form"><label>Raumcode <input name="raum" inputmode="numeric" autocomplete="off" aria-label="Raumcode"></label><button type="submit">Verbinden</button></form>
+        <small>${fmt(s.ohneRaum || "Oder die Adresse mit ?raum=CODE öffnen.")}</small><div class="eb-druck">${fmt(s.druck || "")}</div></div></div>`
+    : `${einl(s)}<div class="einbettung zoombar" data-b="${s.breite || 1600}" data-h="${s.hoehe || 900}" data-nur="${[].concat(s.nur || []).join("|")}">
+    <iframe src="${adresseMitRaum(s.adresse)}" title="${nurText(s.titel)}" loading="lazy" style="width:${s.breite || 1600}px;height:${s.hoehe || 900}px"></iframe>
+    <span class="eb-hinweis">Klick oder ↓: bedienen · Esc oder ↑: zurück</span>
+    <div class="eb-druck">${fmt(s.druck || "Interaktiver Baustein: " + (s.adresse || ""))}</div></div>`,
+  quellen: s => `${einl(s)}<ul class="quellen">${(s.quellen || []).map(q => `<li>${fmt(q.text)}${q.url ? ` · <a href="${q.url}" target="_blank" rel="noopener">${q.url}</a>` : ""}</li>`).join("")}</ul>${
+    s.vermerk ? `<div class="vermerk">${fmt(s.vermerk)}</div>` : ""}`
+};
+const OHNE_KOPF = ["titel", "dank"];
+
+function stHTML(s){
+  const b = bereichVon(s.bereich);
+  const kopf = OHNE_KOPF.includes(s.typ) ? "" : `<div class="st-ueber">${fmt(b.name)} · ${fmt(b.unter)}</div><h2 class="st-titel">${fmt(s.titel)}${s.titelZusatz ? ` <span class="st-titel-zusatz">${fmt(s.titelZusatz)}</span>` : ""}</h2>`;
+  const inhalt = (TYPEN[s.typ] || (() => `<p class="ph">Unbekannter Typ: ${s.typ}</p>`))(s);
+  const nr = NR[s.id];
+  const marke = s.typ === "titel" ? "" : `<div class="st-marke"><i><span>${nr}</span></i>${/^\d/.test(nr) ? `${W.nrWort} ${nr} von ${ANZAHL}` : fmt(W.anhang)}</div>`;
+  const schild = W.schild && s.schild ? `<div class="st-schild"><b>${fmt(s.schild.titel || s.titel)}</b>${fmt(s.schild.text || "")}</div>` : "";
+  return `${kopf}<div class="st-inhalt">${inhalt}</div>${marke}${schild}`;
+}
+
+/* ---------- Fläche berechnen und bauen ---------- */
+const LAGE = {}, STLAGE = {};
+let GANZ, reserveAus = false;
+const bereichsFolge = () => { const f = [];
+  RUNDGANG.forEach(x => { const id = x.startsWith("bereich:") ? x.slice(8) : (stVon(x) || {}).bereich;
+    const b = bereichVon(id); if (b && !b.anhang && !f.includes(id)) f.push(id); });
+  return f; };
+const nrBereich = id => { const n = STATIONEN.filter(s => s.bereich === id).map(s => NR[s.id]).filter(v => /^\d/.test(v)).map(Number).sort((a,b) => a - b);
+  return n.length ? (n.length > 1 ? `${W.nrWort} ${n[0]}–${n[n.length - 1]}` : `${W.nrWort} ${n[0]}`) : ""; };
+
+const nrGruppe = ids => { const n = STATIONEN.filter(s => ids.includes(s.bereich)).map(s => NR[s.id]).filter(v => /^\d/.test(v)).map(Number).sort((a, b) => a - b);
+  return n.length ? `${W.nrWort} ${n[0]}–${n[n.length - 1]}` : ""; };
+/* Flughafen: Flugplan als Abflugtafel */
+function abflugTafel(folge){
+  const zeilen = folge.map((id, i) => { const b = bereichVon(id), nr = (b.agIds ? nrGruppe(b.agIds) : nrBereich(id)).replace(/^\D+/, "");
+    return `<div class="tf-zeile"><span class="tf-flug">LD ${String(i + 1).padStart(2, "0")}</span><span class="tf-ziel">${fmt(b.agName || b.name)}</span>
+      <span class="tf-frage">${fmt(b.agFrage || b.frage)}</span><span class="tf-gate">${nr}</span><span class="tf-status${i ? "" : " jetzt"}">${i ? "Planmäßig" : "Boarding"}</span></div>`; }).join("");
+  return `<div class="tafel" role="table" aria-label="Flugplan"><div class="tf-titel"><span aria-hidden="true">✈</span> Abflug</div>
+    <div class="tf-zeile tf-kopf"><span>Flug</span><span>Ziel</span><span>Was Dich erwartet</span><span>Gate</span><span>Status</span></div>${zeilen}</div>`;
+}
+/* Symbole für Karten (Flughafen-Rundgang) */
+const SYMBOLE = (() => { const n = "#1B3A5F", o = "#F08223", sv = i => `<svg viewBox="0 0 200 160" aria-hidden="true" fill="none" stroke="${n}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">${i}</svg>`;
+  const stern = (x, y) => `<path d="M${x},${y - 11} L${x + 3.5},${y - 3.5} L${x + 11},${y - 3} L${x + 5},${y + 2.5} L${x + 7},${y + 10} L${x},${y + 5.5} L${x - 7},${y + 10} L${x - 5},${y + 2.5} L${x - 11},${y - 3} L${x - 3.5},${y - 3.5}Z" fill="${o}" stroke="none"/>`;
+  return {
+    eu: sv(`<path d="M100,22 L150,40 L150,86 C150,116 128,136 100,146 C72,136 50,116 50,86 L50,40Z"/>` + Array.from({length: 12}, (_, i) => { const w = i * Math.PI / 6; return stern(100 + 30 * Math.cos(w), 82 + 30 * Math.sin(w)); }).join("")),
+    stapel: sv(`<path d="M100,40 L160,66 L100,92 L40,66Z" fill="#FFCC00"/><path d="M40,88 L100,114 L160,88"/><path d="M40,110 L100,136 L160,110" stroke="${o}"/>`),
+    gruppe: sv(`<circle cx="100" cy="52" r="20"/><path d="M64,128 C64,98 80,84 100,84 C120,84 136,98 136,128"/><circle cx="48" cy="66" r="15" stroke="${o}"/><path d="M20,126 C20,104 32,94 48,94" stroke="${o}"/><circle cx="152" cy="66" r="15" stroke="${o}"/><path d="M180,126 C180,104 168,94 152,94" stroke="${o}"/>`),
+    euro: sv(`<rect x="34" y="30" width="132" height="110" rx="14"/><path d="M34,62 L166,62"/><path d="M66,20 L66,40 M134,20 L134,40"/><path d="M122,84 C116,76 108,74 100,74 C86,74 76,86 76,100 C76,114 86,126 100,126 C108,126 116,122 122,116" stroke="${o}"/><path d="M68,94 L108,94 M68,108 L104,108" stroke="${o}"/>`)
+  }; })();
+function bauen(){
+  BEREICHE.forEach(b => {
+    b.st = STATIONEN.filter(s => s.bereich === b.id && !(reserveAus && s.reserve));
+    const sp = b.spalten || 3, reihen = Math.max(1, Math.ceil(b.st.length / sp));
+    b.w = sp * ST_B + (sp - 1) * LUECKE + 2 * RAND;
+    b.h = KOPF + reihen * ST_H + (reihen - 1) * LUECKE + FUSS;
+  });
+  const breiten = GRUNDRISS.map(z => z.reduce((a, id) => a + bereichVon(id).w, 0) + (z.length - 1) * B_LUECKE);
+  const maxB = Math.max(...breiten);
+  let y = 0;
+  GRUNDRISS.forEach((zeile, zi) => {
+    const hoehe = Math.max(...zeile.map(id => bereichVon(id).h));
+    let x = (maxB - breiten[zi]) / 2;
+    zeile.forEach(id => { const b = bereichVon(id); LAGE[id] = { x, y: y + (hoehe - b.h) / 2, w: b.w, h: b.h }; x += b.w + B_LUECKE; });
+    y += hoehe + B_LUECKE;
+  });
+  GANZ = { x: -300, y: -1400, w: maxB + 600, h: y - B_LUECKE + 1700 };
+  if (BILD_AKTIV === "flughafen") GANZ.y -= 260; GANZ.h += 1560; GANZ.x -= 1500; GANZ.w += 3000;
+
+  let flaechen = `<div class="ganzes-titel" style="top:${BILD_AKTIV === "flughafen" ? -1660 : -1300}px;width:${maxB}px"><div class="gross">${fmt(GANZES.titel)}</div><div class="klein">${fmt(GANZES.leitsatz)}</div></div>`;
+  let karten = "";
+  BEREICHE.forEach(b => {
+    const L = LAGE[b.id];
+    flaechen += `<div class="bereich" data-id="${b.id}" style="left:${L.x}px;top:${L.y}px;width:${L.w}px;height:${L.h}px;--flaeche:${b.farbe || "#fff"}">
+      <div class="bereich-kopf"><div class="bereich-name">${fmt(b.name)}</div><div class="bereich-unter">${fmt(b.unter)}</div>
+      <div class="bereich-kapitel">${fmt(b.kapitel)}${b.anhang ? "" : " · " + nrBereich(b.id)}</div></div></div>`;
+    const sp = b.spalten || 3;
+    b.st.forEach((s, i) => {
+      const x = L.x + RAND + (i % sp) * (ST_B + LUECKE), yy = L.y + KOPF + Math.floor(i / sp) * (ST_H + LUECKE);
+      STLAGE[s.id] = { x, y: yy, w: ST_B, h: ST_H };
+      karten += `<div class="st typ-${s.typ}" data-id="${s.id}" style="left:${x}px;top:${yy}px;--flaeche:${b.farbe || "#fff"}">${stHTML(s)}</div>`;
+    });
+  });
+  welt.innerHTML = gelaendeSVG() + flughafenSVG() + flaechen + wegSVG() + karten;
+
+  welt.querySelectorAll(".rahmen img").forEach(img => img.addEventListener("error", () => {
+    const d = document.createElement("div"); d.className = "bild-fehlt";
+    d.innerHTML = `<b>Bild fehlt</b>${img.dataset.datei || "(kein Dateiname)"}<br>in den Ordner „bilder“ legen`;
+    img.replaceWith(d);
+  }));
+  welt.querySelectorAll(".rahmen img").forEach(img => img.addEventListener("load", () => punkteAusrichten(img.closest(".rahmen"))));
+  welt.querySelectorAll(".rahmen").forEach(punkteAusrichten);
+  welt.querySelectorAll(".einbettung").forEach(einbettungEinpassen);
+  welt.querySelectorAll(".zs-inhalt,.zs-unten").forEach(f => f.classList.add("vorher"));
+  planBauen();
+}
+
+/* Eingebettete Seite auf die Fläche skalieren. Kommt sie aus demselben Ordner oder Server,
+   hört der Rundgang auch in ihr Esc, ↑ und Umschalt+Pfeil; sonst gelten die Tasten der Seite. */
+function einbettungGroesse(box){
+  const f = box.querySelector("iframe"), b = +box.dataset.b;
+  if (!f) return;
+  /* Zugeschnittene Seiten passen sich an: Höhe aus dem Seitenverhältnis der Fläche, kein Rand. */
+  const h = box.dataset.nur ? Math.round(b * box.clientHeight / Math.max(1, box.clientWidth)) : +box.dataset.h;
+  f.style.height = h + "px";
+  const s = Math.min(box.clientWidth / b, box.clientHeight / h);
+  f.style.transform = `translate(${(box.clientWidth - b * s) / 2}px,${(box.clientHeight - h * s) / 2}px) scale(${s})`;
+}
+function einbettungEinpassen(box){
+  const f = box.querySelector("iframe");
+  if (!f) return;   // Station ohne Rahmen, zum Beispiel ohne Raumcode
+  einbettungGroesse(box);
+  f.addEventListener("load", () => { try {
+    einbettungZuschneiden(f, (box.dataset.nur || "").split("|").filter(Boolean));
+    /* Seiten ohne Tastenbrücke: wenigstens Esc, ↑ und die Klicker-Tasten zum Rundgang holen. */
+    f.contentWindow.addEventListener("keydown", ev => {
+      if (ev.defaultPrevented) return;
+      if (["Escape","ArrowUp","PageDown","PageUp"].includes(ev.key)) { ev.preventDefault(); taste(ev); }
+    });
+  } catch(_) {} });
+}
+
+/* nur:["#board"] zeigt von der eingebetteten Seite nur diese Elemente: Geschwister auf dem Weg
+   nach oben werden ausgeblendet, die umgebenden Container füllen die Fläche. Geht nur bei
+   Seiten aus demselben Ordner oder von derselben Website. */
+function einbettungZuschneiden(f, nur){
+  if (!nur.length) return;
+  const doc = f.contentDocument; if (!doc || !doc.body) return;
+  if (!f.dataset.beobachtet) {
+    /* Seiten, die nach dem Laden weiterbauen (Live-Ansichten), werden bei jeder Änderung erneut zugeschnitten. */
+    f.dataset.beobachtet = "1"; let t = 0;
+    new f.contentWindow.MutationObserver(() => { clearTimeout(t); t = setTimeout(() => einbettungZuschneiden(f, nur), 120); })
+      .observe(doc.body, { childList: true, subtree: true });
+  }
+  const ziele = nur.flatMap(sel => [...doc.querySelectorAll(sel)]); if (!ziele.length) return;
+  const kette = new Set();
+  ziele.forEach(el => { for (let n = el.parentElement; n && n !== doc.documentElement; n = n.parentElement) kette.add(n); });
+  [...kette, ...ziele].forEach(n => [...(n.parentElement ? n.parentElement.children : [])].forEach(c => {
+    if (!kette.has(c) && !ziele.includes(c) && !/^(SCRIPT|STYLE|LINK|META)$/.test(c.tagName)) c.setAttribute("data-rg-weg", "");
+  }));
+  kette.forEach(n => n.setAttribute("data-rg-kette", ""));
+  if (doc.getElementById("rg-zuschnitt")) return;
+  const st = doc.createElement("style"); st.id = "rg-zuschnitt";
+  st.textContent = "[data-rg-weg]{display:none!important}"
+    + "html,body{height:100%!important;margin:0!important}"
+    + "[data-rg-kette]:not(body){width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;margin:0!important}";
+  doc.head.appendChild(st);
+  f.contentWindow.dispatchEvent(new Event("resize"));
+}
+
+/* Die Punkteebene liegt genau auf der gezeichneten Bildfläche (Bild oder Grafik mit viewBox),
+   auch wenn das Bild im Rahmen oben/unten oder links/rechts Rand lässt. */
+function punkteAusrichten(fig){
+  const lay = fig && fig.querySelector(".punkte"), box = fig && fig.querySelector(".bildbox"); if (!lay) return;
+  const img = box.querySelector("img"), svg = box.querySelector("svg.grafik");
+  let nb = 0, nh = 0;
+  if (img && img.naturalWidth) { nb = img.naturalWidth; nh = img.naturalHeight; }
+  else if (svg && svg.viewBox && svg.viewBox.baseVal) { nb = svg.viewBox.baseVal.width; nh = svg.viewBox.baseVal.height; }
+  if (!nb || !nh) return;
+  const bx = box.offsetWidth, by = box.offsetHeight, s = Math.min(bx / nb, by / nh), b = nb * s, h = nh * s;
+  Object.assign(lay.style, { left: (bx - b) / 2 + "px", top: (by - h) / 2 + "px", width: b + "px", height: h + "px" });
+  lay.style.setProperty("--s", Math.max(.5, Math.min(1.4, b / 1000)));
+}
+
+/* Der Weg zwischen den Bereichen, je Bild anders gezeichnet. Liegt über den Flächen, unter den Stationen. */
+function wegSVG(){
+  const folge = bereichsFolge();
+  const mitte = id => [LAGE[id].x + LAGE[id].w / 2, LAGE[id].y + LAGE[id].h / 2];
+  const stFolge = RUNDGANG.filter(x => stVon(x) && !istAnhang(stVon(x)) && STLAGE[x]);
+  const stMitte = id => [STLAGE[id].x + ST_B / 2, STLAGE[id].y + ST_H / 2];
+  const pfad = pts => "M" + pts.map(p => p.join(",")).join(" L");
+  const leit = getComputedStyle(document.body).getPropertyValue("--leit").trim() || "#1B3A5F";
+  const akzent = getComputedStyle(document.body).getPropertyValue("--akzent").trim() || "#F08223";
+  let inhalt = "";
+  if (BILD_AKTIV === "stadtplan"){
+    /* Eine U-Bahn-Linie durch alle Stationen; die Haltestelle ist die Marke unten links auf jeder Station */
+    const pts = stFolge.map(stMitte);
+    inhalt = `<path d="${pfad(pts)}" fill="none" stroke="#fff" stroke-width="150" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="${pfad(pts)}" fill="none" stroke="${akzent}" stroke-width="90" stroke-linejoin="round" stroke-linecap="round"/>`;
+  } else if (BILD_AKTIV === "flughafen"){
+    /* Rollweg: grauer Streifen mit gelber Mittellinie durch alle Gates */
+    const pts = stFolge.map(stMitte);
+    inhalt = `<path d="${pfad(pts)}" fill="none" stroke="#fff" stroke-width="30" stroke-linejoin="round" stroke-linecap="round" opacity=".8"/><path d="${pfad(pts)}" fill="none" stroke="#F08223" stroke-width="14" stroke-dasharray="70 56" stroke-linejoin="round"/>`;
+  } else if (BILD_AKTIV === "netz"){
+    /* Jede Station einer Schicht ist mit jeder Station der nächsten verbunden */
+    for (let i = 0; i + 1 < folge.length; i++){
+      const a = STATIONEN.filter(s => s.bereich === folge[i] && STLAGE[s.id]), b = STATIONEN.filter(s => s.bereich === folge[i + 1] && STLAGE[s.id]);
+      a.forEach(sa => b.forEach(sb => { const [x1, y1] = stMitte(sa.id), [x2, y2] = stMitte(sb.id), mx = (x1 + x2) / 2;
+        inhalt += `<path d="M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}" fill="none" stroke="rgba(130,180,255,.45)" stroke-width="14"/>`; }));
+    }
+    inhalt += stFolge.map(id => { const [x, y] = stMitte(id); return `<circle cx="${x}" cy="${y}" r="${ST_B * .56}" fill="rgba(240,130,35,.06)"/>`; }).join("");
+  } else if (BILD_AKTIV === "landkarte"){
+    /* Eine geschwungene Route durch die Regionen, Wegmarken an jeder Station */
+    const pts = stFolge.map(stMitte);
+    let d = `M${pts[0]}`; for (let i = 1; i < pts.length; i++){ const [x0, y0] = pts[i - 1], [x1, y1] = pts[i];
+      d += ` Q${(x0 + x1) / 2 + (y1 - y0) * .25},${(y0 + y1) / 2 - (x1 - x0) * .12} ${x1},${y1}`; }
+    inhalt = `<path d="${d}" fill="none" stroke="rgba(255,248,225,.75)" stroke-width="90" stroke-linecap="round"/>
+      <path d="${d}" fill="none" stroke="#7A3E14" stroke-width="40" stroke-dasharray="120 90" stroke-linecap="round" opacity=".9"/>`;
+  } else {
+    /* Museum und Leinwand: gestrichelte Wege mit Pfeil zwischen den Bereichen */
+    const farbe = BILD_AKTIV === "museum" ? leit : "#8A94A6";
+    inhalt = `<defs><marker id="pfeil" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="${farbe}"/></marker></defs>`
+      + folge.slice(1).map((id, i) => { const a = mitte(folge[i]), b = mitte(id), m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+        return `<polyline points="${a} ${m} ${b}" fill="none" stroke="${farbe}" stroke-width="22" stroke-dasharray="60 40" opacity=".6" marker-mid="url(#pfeil)"/>`; }).join("");
+  }
+  return `<svg class="weg" width="1" height="1" aria-hidden="true">${inhalt}</svg>`;
+}
+
+/* Gelände nur für das Bild landkarte. Ein Höhenmodell (Summe aus Hügeln und Bergrücken) liefert die Höhe je Rasterpunkt.
+   Daraus berechnet d3-contour geschlossene Höhenlinien: Nahe Berge verschmelzen, Linien kreuzen sich nie.
+   Fluss und See sind ins Tal eingeschnitten, Wald wächst nur in mittlerer Höhe und nicht am Wasser.
+   Zufall mit festem Startwert, damit die Karte bei jedem Laden gleich aussieht. */
+/* Flughafen von oben: Hauptgebäude, Sicherheitskontrolle, Flugzeuge an den Gates, Rollwege, Start- und Landebahn, Tower */
+function flughafenSVG(){
+  if (BILD_AKTIV !== "flughafen") return "";
+  const R = GRUNDRISS.map(z => z.map(id => ({ id, ...LAGE[id] })));
+  const E = R.map(r => ({ x0: Math.min(...r.map(l => l.x)), x1: Math.max(...r.map(l => l.x + l.w)), y0: Math.min(...r.map(l => l.y)), y1: Math.max(...r.map(l => l.y + l.h)) }));
+  const X0 = GANZ.x, X1 = GANZ.x + GANZ.w, W = X1 - X0;
+  const navy = "#1B3A5F", bau = "#F7F9FC", kante = "#A9B4C3", asph = "#8E98A8", dunkel = "#6B7584", gelb = "#F2C230";
+  const F = 'font-family="Arimo, Arial, sans-serif" font-weight="700"';
+  const flugzeug = (x, y, drehung, k, cockpit) => `<g transform="translate(${x},${y}) rotate(${drehung}) scale(${k})">
+    <path d="M30,190 L290,320 L290,356 L30,290Z M-30,190 L-290,320 L-290,356 L-30,290Z" fill="#fff" stroke="${navy}" stroke-width="7" stroke-linejoin="round"/>
+    <path d="M26,470 L130,516 L130,540 L26,520Z M-26,470 L-130,516 L-130,540 L-26,520Z" fill="#fff" stroke="${navy}" stroke-width="7" stroke-linejoin="round"/>
+    <ellipse cx="125" cy="272" rx="20" ry="44" fill="${asph}" stroke="${navy}" stroke-width="6"/><ellipse cx="-125" cy="272" rx="20" ry="44" fill="${asph}" stroke="${navy}" stroke-width="6"/>
+    <path d="M0,0 C24,6 32,40 32,95 L32,430 C32,500 14,545 0,562 C-14,545 -32,500 -32,430 L-32,95 C-32,40 -24,6 0,0Z" fill="#fff" stroke="${navy}" stroke-width="8"/>
+    <path d="M-20,44 L20,44 L13,70 L-13,70Z" fill="${cockpit ? "#F08223" : navy}" stroke="${navy}" stroke-width="4"/>
+    <rect x="-32" y="120" width="8" height="26" rx="3" fill="${navy}"/><rect x="24" y="120" width="8" height="26" rx="3" fill="${navy}"/>
+    <rect x="-3" y="90" width="6" height="400" fill="${navy}" opacity=".12"/></g>`;
+  let s = "";
+  /* Gras, Vorfeld */
+  s += `<rect x="${X0 - 7000}" y="-3200" width="${W + 14000}" height="${E[3].y1 + 7200}" fill="#D5E0D2"/>`;
+  s += `<rect x="${X0 - 250}" y="${E[0].y0 - 780}" width="${W + 500}" height="${E[3].y1 - E[0].y0 + 1000}" rx="150" fill="#E8EBF1"/>`;
+  /* Zufahrtsstraße mit Autos */
+  const ys = E[0].y0 - 660;
+  s += `<rect x="${X0 - 250}" y="${ys}" width="${W + 500}" height="140" fill="${asph}"/><line x1="${X0 - 250}" x2="${X1 + 250}" y1="${ys + 70}" y2="${ys + 70}" stroke="#fff" stroke-width="8" stroke-dasharray="60 50"/>`;
+  [[.12, "#F08223"], [.31, "#fff"], [.47, navy], [.66, "#fff"], [.84, "#F08223"]].forEach(([p, c], i) => { const x = X0 + W * p; s += `<rect x="${x}" y="${ys + (i % 2 ? 78 : 22)}" width="110" height="48" rx="16" fill="${c}" stroke="${navy}" stroke-width="5"/>`; });
+  /* Gebäude: Ankunft (Vorfahrt), Abflughalle mit den drei Ständen, Transitbereich */
+  const haus = (e, label, rand) => { const bx = e.x0 - rand, by = e.y0 - rand, bw = e.x1 - e.x0 + 2 * rand, bh = e.y1 - e.y0 + 2 * rand;
+    let t = `<rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="130" fill="${bau}" stroke="${kante}" stroke-width="14"/>`;
+    for (let x = bx + 300; x < bx + bw - 100; x += 300) t += `<line x1="${x}" x2="${x}" y1="${by + 40}" y2="${by + bh - 40}" stroke="#E1E6ED" stroke-width="10"/>`;
+    return t + `<text x="${bx + bw / 2}" y="${by - 30}" text-anchor="middle" font-size="64" letter-spacing="14" fill="${navy}" opacity=".55" ${F}>${label}</text>`; };
+  s += haus(E[0], "ANKUNFT", 200) + haus(E[1], "ABFLUGHALLE", 260) + haus(E[2], "TRANSITBEREICH", 260);
+  const a0 = R[0][0];
+  s += `<rect x="${a0.x + a0.w / 2 - 190}" y="${E[0].y1 + 80}" width="380" height="${E[1].y0 - E[0].y1 - 140}" rx="50" fill="${bau}" stroke="${kante}" stroke-width="14"/>`;
+  /* Sicherheitskontrolle zwischen Abflughalle und Transitbereich, über Security */
+  const sc = R[2].find(l => l.id === "b-security"), cx = sc.x + sc.w / 2, yTop = E[1].y1 + 280;
+  s += `<rect x="${cx - 420}" y="${E[1].y1 + 200}" width="840" height="${E[2].y0 - E[1].y1 - 400}" rx="50" fill="${bau}" stroke="${kante}" stroke-width="14"/>`;
+  s += `<text x="${cx}" y="${yTop + 40}" text-anchor="middle" font-size="50" letter-spacing="10" fill="${navy}" ${F}>SICHERHEITSKONTROLLE</text>`;
+  [-280, 0, 280].forEach(d => { const x = cx + d, y = yTop + 110;
+    s += `<rect x="${x - 70}" y="${y + 130}" width="140" height="330" rx="18" fill="${dunkel}"/>
+      <rect x="${x - 100}" y="${y + 220}" width="200" height="120" rx="22" fill="${navy}"/><rect x="${x - 70}" y="${y + 243}" width="140" height="74" rx="14" fill="#0F2540"/>
+      <rect x="${x - 95}" y="${y}" width="190" height="46" rx="10" fill="none" stroke="${navy}" stroke-width="12"/>
+      <rect x="${x - 52}" y="${y + 355}" width="104" height="40" rx="8" fill="#D3DAE5"/><rect x="${x - 52}" y="${y + 405}" width="104" height="40" rx="8" fill="#D3DAE5"/>
+      <circle cx="${x}" cy="${y - 50}" r="30" fill="#F08223" stroke="${navy}" stroke-width="6"/>`; });
+  /* Flugzeuge an den Gates des Transitbereichs (Fluggastbrücken), am Cockpit mit orangem Cockpitfenster */
+  const yN = E[2].y1 + 330, KP = 1.25;
+  R[2].forEach(l => { const px = l.x + l.w / 2;
+    s += `<rect x="${px - 34}" y="${l.y + l.h - 12}" width="68" height="${yN + 100 - (l.y + l.h) + 12}" rx="14" fill="${dunkel}" stroke="${navy}" stroke-width="6"/>`;
+    s += flugzeug(px, yN, 0, KP, l.id === "b-cockpit"); });
+  /* Gepäckhalle: Schlepper mit Gepäckwagen */
+  const g = R[3].find(l => l.id === "anhang");
+  if (g){ const y = g.y + g.h + 90; let x = g.x + 260;
+    s += `<rect x="${x}" y="${y}" width="150" height="86" rx="20" fill="#F08223" stroke="${navy}" stroke-width="6"/>`;
+    for (let i = 1; i <= 3; i++) s += `<rect x="${x + i * 190}" y="${y + 6}" width="160" height="74" rx="10" fill="#fff" stroke="${navy}" stroke-width="6"/>`; }
+  /* Rollwege und Start- und Landebahn */
+  const rw = (y, h) => `<rect x="${X0 - 250}" y="${y}" width="${W + 500}" height="${h}" fill="${asph}"/><line x1="${X0 - 250}" x2="${X1 + 250}" y1="${y + h / 2}" y2="${y + h / 2}" stroke="${gelb}" stroke-width="12" stroke-dasharray="70 56"/>`;
+  s += rw(E[2].y1 + 1090, 160);
+  const t2 = E[3].y1 + 340, rb = E[3].y1 + 900, rh = 420;
+  s += rw(t2, 160);
+  [.22, .5].forEach(p => { const x = X0 + W * p; s += `<rect x="${x - 80}" y="${t2 + 160}" width="160" height="${rb - t2 - 160}" fill="${asph}"/><line x1="${x}" x2="${x}" y1="${t2 + 160}" y2="${rb}" stroke="${gelb}" stroke-width="12" stroke-dasharray="70 56"/>`; });
+  s += `<rect x="${X0 - 7000}" y="${rb}" width="${W + 14000}" height="${rh}" fill="${dunkel}"/>
+    <line x1="${X0 - 7000}" x2="${X1 + 7000}" y1="${rb + 16}" y2="${rb + 16}" stroke="#fff" stroke-width="8"/><line x1="${X0 - 7000}" x2="${X1 + 7000}" y1="${rb + rh - 16}" y2="${rb + rh - 16}" stroke="#fff" stroke-width="8"/>
+    <line x1="${X0 - 7000}" x2="${X1 + 7000}" y1="${rb + rh / 2}" y2="${rb + rh / 2}" stroke="#fff" stroke-width="14" stroke-dasharray="160 110"/>`;
+  for (let i = 0; i < 8; i++) s += `<rect x="${X0 + 80}" y="${rb + 40 + i * 42}" width="150" height="22" fill="#fff"/>`;
+  s += `<text x="${X0 + 520}" y="${rb + 100}" font-size="64" letter-spacing="24" fill="#fff" opacity=".85" ${F}>RUNWAY 09 · 27</text>`;
+  s += flugzeug(X0 + W * .8, rb + rh / 2, 90, 1, false);
+  [0, 1, 2].forEach(i => { s += `<line x1="${X0 + W * .8 - 640 - i * 160}" x2="${X0 + W * .8 - 760 - i * 160}" y1="${rb + rh / 2 + (i - 1) * 44}" y2="${rb + rh / 2 + (i - 1) * 44}" stroke="#fff" stroke-width="10" opacity=".0"/>`; });
+  /* Tower von oben: Sockel, Kanzel mit Glasring, Radar */
+  const tx = X1 - 480, ty = (t2 + 160 + rb) / 2;
+  s += `<g transform="translate(${tx},${ty}) scale(1.5) translate(${-tx},${-ty})"><rect x="${tx - 150}" y="${ty - 150}" width="300" height="300" rx="36" fill="#E3E8EE" stroke="${navy}" stroke-width="10"/>
+    <circle cx="${tx}" cy="${ty}" r="120" fill="${bau}" stroke="${navy}" stroke-width="10"/><circle cx="${tx}" cy="${ty}" r="84" fill="#BFD3E8" stroke="${navy}" stroke-width="8"/><circle cx="${tx}" cy="${ty}" r="26" fill="#F08223" stroke="${navy}" stroke-width="6"/>
+    <rect x="${tx + 70}" y="${ty - 140}" width="60" height="16" rx="6" fill="${navy}"/>
+    <text x="${tx - 190}" y="${ty + 26}" text-anchor="end" font-size="72" letter-spacing="14" fill="${navy}" ${F}>TOWER</text></g>`;
+  return `<svg class="weg" width="1" height="1" aria-hidden="true">${s}</svg>`;
+}
+
+function gelaendeSVG(){
+  if (BILD_AKTIV !== "landkarte") return "";
+  let saat = 20261001;
+  const zufall = () => { saat |= 0; saat = saat + 0x6D2B79F5 | 0; let t = Math.imul(saat ^ saat >>> 15, 1 | saat);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const z = (a, b) => a + (b - a) * zufall();
+  const RAND_G = 7000;
+  const x0 = GANZ.x - RAND_G, y0 = GANZ.y - RAND_G, B = GANZ.w + 2 * RAND_G, H = GANZ.h + 2 * RAND_G;
+  const glatt = pts => { const n = pts.length, m = i => [(pts[i][0] + pts[(i + 1) % n][0]) / 2, (pts[i][1] + pts[(i + 1) % n][1]) / 2];
+    let d = `M${m(n - 1).map(Math.round).join(",")}`; for (let i = 0; i < n; i++) d += ` Q${pts[i].map(Math.round).join(",")} ${m(i).map(Math.round).join(",")}`; return d + "Z"; };
+  const glatt3 = (x, y) => Math.min(1, Math.max(0, (x - y[0]) / (y[1] - y[0]))) ** 2 * (3 - 2 * Math.min(1, Math.max(0, (x - y[0]) / (y[1] - y[0]))));
+
+  /* Fluss als Mittellinie, fein abgetastet für die Abstandsrechnung */
+  const fy = y0 + H * .62, stuetz = [[x0 - 2000, fy]];
+  for (let i = 1; i <= 8; i++) stuetz.push([x0 + B * i / 8, fy + z(-2600, 2600)]);
+  stuetz.push([x0 + B + 2000, stuetz[stuetz.length - 1][1]]);
+  const fluss = [];
+  for (let i = 0; i < stuetz.length - 1; i++){
+    const p0 = stuetz[Math.max(0, i - 1)], p1 = stuetz[i], p2 = stuetz[i + 1], p3 = stuetz[Math.min(stuetz.length - 1, i + 2)];
+    for (let t = 0; t < 1; t += .05){ const t2 = t * t, t3 = t2 * t;
+      fluss.push([0, 1].map(k => .5 * (2 * p1[k] + (-p0[k] + p2[k]) * t + (2 * p0[k] - 5 * p1[k] + 4 * p2[k] - p3[k]) * t2 + (-p0[k] + 3 * p1[k] - 3 * p2[k] + p3[k]) * t3))); }
+  }
+  const see = [GANZ.x + GANZ.w * z(.05, .95), GANZ.y + GANZ.h + z(1500, 3500)];
+  const abstFluss = (x, y) => { let m = Infinity; for (const p of fluss){ const d = (p[0] - x) ** 2 + (p[1] - y) ** 2; if (d < m) m = d; } return Math.sqrt(m); };
+
+  /* Höhenmodell: runde Hügel und gestreckte, gedrehte Bergrücken */
+  const huegel = [], anzahl = Math.round(B * H / 1.25e7);
+  for (let i = 0; i < anzahl; i++){
+    const w = z(0, 6.3);
+    huegel.push({ x: z(x0, x0 + B), y: z(y0, y0 + H), a: z(.4, 1), s: z(900, 2100), q: z(1, 2.4), c: Math.cos(w), si: Math.sin(w) });
+  }
+  const Z = 150, gx = Math.ceil(B / Z) + 1, gy = Math.ceil(H / Z) + 1, hoehe = new Float64Array(gx * gy);
+  for (let j = 0; j < gy; j++) for (let i = 0; i < gx; i++){
+    const x = x0 + i * Z, y = y0 + j * Z; let h = 0;
+    for (const u of huegel){ const dx = x - u.x, dy = y - u.y, a = dx * u.c + dy * u.si, b = -dx * u.si + dy * u.c;
+      h += u.a * Math.exp(-((a / (u.s * u.q)) ** 2 + (b / u.s) ** 2)); }
+    h += .06 * Math.sin(x / 2300 + 1.3) * Math.cos(y / 1900 - .7);
+    const df = abstFluss(x, y), ds = Math.hypot((x - see[0]) / 1.7, y - see[1]);
+    h *= glatt3(df, [250, 3200]) * glatt3(ds, [1000, 3200]);
+    hoehe[j * gx + i] = Math.max(0, 1 - Math.exp(-1.4 * h));
+  }
+
+  let g = `<defs>
+    <radialGradient id="g-hell"><stop offset="0" stop-color="#E4E2B8" stop-opacity=".9"/><stop offset="1" stop-color="#E4E2B8" stop-opacity="0"/></radialGradient>
+    <radialGradient id="g-dunkel"><stop offset="0" stop-color="#9FB27A" stop-opacity=".8"/><stop offset="1" stop-color="#9FB27A" stop-opacity="0"/></radialGradient>
+    <radialGradient id="g-see"><stop offset="0" stop-color="#8DB6C8"/><stop offset=".85" stop-color="#9CC2D0"/><stop offset="1" stop-color="#B7D2D8"/></radialGradient>
+  </defs>
+  <rect x="${x0}" y="${y0}" width="${B}" height="${H}" fill="#C9D09C"/>`;
+  for (let i = 0; i < 26; i++) g += `<ellipse cx="${z(x0, x0 + B)}" cy="${z(y0, y0 + H)}" rx="${z(2500, 6000)}" ry="${z(1800, 4200)}" fill="url(#${i % 2 ? "g-hell" : "g-dunkel"})"/>`;
+  for (let x = Math.ceil(x0 / 3000) * 3000; x < x0 + B; x += 3000) g += `<line x1="${x}" y1="${y0}" x2="${x}" y2="${y0 + H}" stroke="rgba(80,60,30,.10)" stroke-width="6"/>`;
+  for (let y = Math.ceil(y0 / 3000) * 3000; y < y0 + H; y += 3000) g += `<line x1="${x0}" y1="${y}" x2="${x0 + B}" y2="${y}" stroke="rgba(80,60,30,.10)" stroke-width="6"/>`;
+
+  /* Höhenstufen und Höhenlinien aus dem Höhenmodell */
+  const stufen = ["#C2C98F", "#CFC98E", "#D8C78C", "#D6B97F", "#CDA873", "#C19667", "#B2855B", "#A27650", "#916846", "#7F5B3E"];
+  const schritt = .075, grenzen = []; for (let t = schritt; t < 1; t += schritt) grenzen.push(+t.toFixed(2));
+  const linien = D3C.contours().size([gx, gy]).smooth(true).thresholds(grenzen)(Array.from(hoehe));
+  const pfad = mp => mp.coordinates.map(poly => poly.map(ring => glatt(ring.slice(0, -1).map(([a, b]) => [x0 + a * Z - Z / 2, y0 + b * Z - Z / 2]))).join(" ")).join(" ");
+  linien.forEach((l, k) => { if (!l.coordinates.length) return;
+    const fuenf = k % 4 === 3;
+    g += `<path d="${pfad(l)}" fill="${stufen[Math.min(Math.floor(k * .6), stufen.length - 1)]}" fill-opacity=".26" fill-rule="evenodd"
+      stroke="rgba(110,72,30,${fuenf ? .75 : .45})" stroke-width="${fuenf ? 14 : 7}"/>`; });
+
+  /* Gipfelzeichen auf den höchsten Punkten */
+  const gipfel = [];
+  for (let j = 2; j < gy - 2; j++) for (let i = 2; i < gx - 2; i++){
+    const h = hoehe[j * gx + i]; if (h < .5) continue;
+    let max = true; for (let b = -2; b <= 2 && max; b++) for (let a = -2; a <= 2; a++) if ((a || b) && hoehe[(j + b) * gx + i + a] > h){ max = false; break; }
+    if (max){ const x = x0 + i * Z, y = y0 + j * Z; if (!gipfel.some(p => Math.hypot(p[0] - x, p[1] - y) < 1800)) gipfel.push([x, y]); }
+  }
+  gipfel.forEach(([x, y]) => g += `<path d="M${x - 90},${y + 60} l90,-150 l90,150z" fill="#6B4A2B" opacity=".8"/>`);
+
+  /* Fluss und See liegen im eingeschnittenen Tal */
+  let fd = `M${fluss[0].map(Math.round).join(",")}`; for (let i = 1; i < fluss.length; i++) fd += ` L${fluss[i].map(Math.round).join(",")}`;
+  g += `<path d="${fd}" fill="none" stroke="#A9C8D2" stroke-width="260" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="${fd}" fill="none" stroke="#86AFC2" stroke-width="150" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="${fd}" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="16" stroke-dasharray="200 260"/>`;
+  const sp = []; const ph = [z(0, 6), z(0, 6), z(0, 6)];
+  for (let k = 0; k < 44; k++){ const a = k / 44 * Math.PI * 2, f = 1 + .13 * Math.sin(3 * a + ph[0]) + .08 * Math.sin(5 * a + ph[1]) + .05 * Math.sin(7 * a + ph[2]);
+    sp.push([see[0] + Math.cos(a) * 1500 * f * 1.7, see[1] + Math.sin(a) * 1500 * f]); }
+  g += `<path d="${glatt(sp)}" fill="url(#g-see)" stroke="#6E9BB0" stroke-width="14"/>`;
+
+  /* Wald: nur in mittlerer Höhe, mit Abstand zu Fluss und See */
+  const hAn = (x, y) => { const i = Math.round((x - x0) / Z), j = Math.round((y - y0) / Z);
+    return i < 0 || j < 0 || i >= gx || j >= gy ? 0 : hoehe[j * gx + i]; };
+  let gruppen = 0, versuche = 0;
+  while (gruppen < Math.round(anzahl * 1.1) && versuche++ < 2000){
+    const cx = z(x0, x0 + B), cy = z(y0, y0 + H), h0 = hAn(cx, cy);
+    if (h0 < .08 || h0 > .45 || abstFluss(cx, cy) < 1200) continue;
+    gruppen++; const rw = z(700, 1600);
+    for (let k = 0; k < 34; k++){ const a = z(0, 6.3), d = Math.sqrt(zufall()) * rw, x = cx + Math.cos(a) * d * 1.4, y = cy + Math.sin(a) * d, r = z(70, 120);
+      const h = hAn(x, y);
+      if (h > .55 || abstFluss(x, y) < 450 || Math.hypot((x - see[0]) / 1.7, y - see[1]) < 1800) continue;
+      g += `<circle cx="${Math.round(x + 18)}" cy="${Math.round(y + 22)}" r="${Math.round(r)}" fill="rgba(40,55,20,.25)"/><circle cx="${Math.round(x)}" cy="${Math.round(y)}" r="${Math.round(r)}" fill="${k % 3 ? "#7E9B58" : "#6C8A4A"}"/>`; }
+  }
+  /* Nordpfeil oben rechts neben dem Titel */
+  const nx = GANZ.x + GANZ.w - 900, ny = GANZ.y + 700;
+  g += `<g transform="translate(${nx},${ny})" opacity=".85">
+    <circle r="420" fill="rgba(255,248,225,.55)" stroke="#5C3E1A" stroke-width="12"/>
+    <circle r="330" fill="none" stroke="#5C3E1A" stroke-width="5" stroke-dasharray="20 22"/>
+    <path d="M0,-380 L70,0 L0,380 L-70,0Z" fill="#5C3E1A"/><path d="M0,-380 L70,0 L-70,0Z" fill="#A0522D"/>
+    <path d="M-380,0 L0,55 L380,0 L0,-55Z" fill="#5C3E1A" opacity=".6"/>
+    <text y="-440" text-anchor="middle" font-family="Georgia,serif" font-size="150" font-weight="700" fill="#3B2A14">N</text></g>`;
+  return `<svg class="gelaende" width="1" height="1" aria-hidden="true">${g}</svg>`;
+}
+
+function planBauen(){
+  const plan = $("#plan"), L = Object.values(LAGE);
+  const x0 = Math.min(...L.map(l => l.x)), y0 = Math.min(...L.map(l => l.y));
+  const B = Math.max(...L.map(l => l.x + l.w)) - x0, H = Math.max(...L.map(l => l.y + l.h)) - y0;
+  plan.setAttribute("viewBox", `${x0 - 200} ${y0 - 200} ${B + 400} ${H + 400}`);
+  plan.setAttribute("width", Math.round(44 * (B + 400) / (H + 400)));
+  plan.innerHTML = BEREICHE.map(b => `<rect data-id="${b.id}" x="${LAGE[b.id].x}" y="${LAGE[b.id].y}" width="${LAGE[b.id].w}" height="${LAGE[b.id].h}" fill="${b.farbe || "#fff"}" rx="150"><title>${nurText(b.name)}</title></rect>`).join("");
+}
+
+/* ---------- Kamera ---------- */
+let cam = { x: 0, y: 0, s: 0.1 }, anim = null;
+const ruhig = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const bw = () => buehne.clientWidth, bh = () => buehne.clientHeight;
+function anwenden(){ welt.style.transform = `translate(${bw()/2 - cam.x*cam.s}px, ${bh()/2 - cam.y*cam.s}px) scale(${cam.s})`; }
+function passend(r, rand = 0.95){ return { x: r.x + r.w/2, y: r.y + r.h/2, s: Math.min(bw()/r.w, bh()/r.h) * rand }; }
+function stoppen(){ if (!anim) return; cancelAnimationFrame(anim.id); clearTimeout(anim.to); anim = null; welt.style.willChange = "auto"; }
+function fliegen(ziel, fertig){
+  stoppen();
+  if (ruhig){ welt.style.opacity = 0; setTimeout(() => { cam = { ...ziel }; anwenden(); welt.style.opacity = 1; fertig && fertig(); }, 200); return; }
+  const a = { ...cam }, b = ziel;
+  const abstand = Math.hypot(b.x - a.x, b.y - a.y);
+  const sMin = Math.min(a.s, b.s), sMitte = Math.min(sMin, bw() * 0.8 / (abstand + 1));
+  const bogen = Math.max(0, Math.log(sMin) - Math.log(sMitte));
+  const dauer = 850 + Math.min(700, bogen * 350), t0 = performance.now();
+  const ende = () => { stoppen(); cam = { ...b }; anwenden(); fertig && fertig(); };
+  welt.style.willChange = "transform";
+  const schritt = now => {
+    const t = Math.min(1, (now - t0) / dauer); if (t >= 1) return ende();
+    const k = t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2;
+    cam.x = a.x + (b.x - a.x) * k; cam.y = a.y + (b.y - a.y) * k;
+    cam.s = Math.exp(Math.log(a.s) + (Math.log(b.s) - Math.log(a.s)) * k - bogen * Math.sin(Math.PI * k));
+    anwenden(); anim.id = requestAnimationFrame(schritt);
+  };
+  anim = { id: requestAnimationFrame(schritt), to: setTimeout(ende, dauer + 150) };
+}
+
+/* ---------- Navigation ---------- */
+let pos = 0, anhangPos = -1, aktuellesZiel = null, aktivSt = null, detail = null, detailGezeigt = false, basisText = "", bereichStart = -1, anhangStart = false;
+const ANHANG = () => { const b = BEREICHE.find(x => x.anhang); return b ? b.st : []; };
+const zielRechteck = x => x === "ganzes" ? GANZ : x.startsWith("bereich:") ? LAGE[x.slice(8)] : STLAGE[x];
+function blasenZu(){
+  welt.querySelectorAll(".blase.an, .rkarte.an").forEach(b => b.classList.remove("an"));
+  welt.querySelectorAll(".punkt.offen, .hat-karte.offen").forEach(p => p.classList.remove("offen"));
+}
+const blaseOffen = () => !!welt.querySelector(".blase.an, .rkarte.an");
+function zeigen(r, stId, text, bereichId){
+  if (detail) vollAus(detail, true);
+  aktuellesZiel = r; aktivSt = stId; detail = null; detailGezeigt = false; basisText = text;
+  document.body.classList.remove("detail"); blasenZu();
+  welt.querySelectorAll(".st.aktiv").forEach(x => x.classList.remove("aktiv"));
+  welt.querySelectorAll(".zs-inhalt,.zs-unten").forEach(f => f.classList.add("vorher"));
+  fliegen(passend(r), () => stId && ankommen(stId));
+  $("#wo").textContent = text;
+  document.querySelectorAll("#plan rect").forEach(x => x.classList.toggle("jetzt", x.dataset.id === bereichId));
+  $("#fortschritt").style.width = (anhangPos >= 0 ? 100 : Math.round(pos / Math.max(1, RUNDGANG.length - 1) * 100)) + "%";
+  notizZeigen(stId);
+}
+function geheZu(i){
+  pos = Math.max(0, Math.min(RUNDGANG.length - 1, i)); anhangPos = -1; anhangStart = false; bereichStart = -1;
+  const x = RUNDGANG[pos];
+  try { history.replaceState(null, "", location.search + "#" + pos); } catch(_){}
+  if (x === "ganzes") return zeigen(GANZ, null, `${W.ganzes} · ${W.weg}`, null);
+  if (x.startsWith("bereich:")) { const b = bereichVon(x.slice(8)); return zeigen(LAGE[b.id], null, `${b.name} · ${b.unter}`, b.id); }
+  const s = stVon(x); if (!s || !STLAGE[s.id]) return geheZu(i + (i >= pos ? 1 : -1));
+  const b = bereichVon(s.bereich), nr = NR[s.id];
+  zeigen(STLAGE[s.id], s.id, /^\d/.test(nr) ? `${W.nrWort} ${nr} von ${ANZAHL} · ${b.name}` : `${b.name} · ${nr} ${s.titel}`, b.id);
+}
+function anhangZu(j){
+  anhangStart = false; bereichStart = -1;
+  anhangPos = Math.max(0, Math.min(ANHANG().length - 1, j));
+  const s = ANHANG()[anhangPos]; if (!s) return;
+  zeigen(STLAGE[s.id], s.id, `${W.anhang} · ${NR[s.id]} ${nurText(s.titel)}`, s.bereich);
+}
+const rahmenVon = id => id ? welt.querySelector(`.st[data-id="${id}"] .zoombar`) : null;
+function weltRechteck(el){
+  const r = el.getBoundingClientRect(), b = buehne.getBoundingClientRect();
+  return { x: cam.x + (r.left - b.left - bw()/2) / cam.s, y: cam.y + (r.top - b.top - bh()/2) / cam.s, w: r.width / cam.s, h: r.height / cam.s };
+}
+/* Detail: Titel, Einleitung, Marke und Kartenfläche blenden weich aus, das interaktive Element
+   wächst auf die ganze Station (1600 x 900) und die Kamera füllt damit den Bildschirm. */
+function nachziehen(el, ms){
+  const t0 = performance.now();
+  const f = () => { if (el.classList.contains("einbettung")) einbettungGroesse(el);
+    if (el.classList.contains("rahmen")) punkteAusrichten(el);
+    if (performance.now() - t0 < ms) requestAnimationFrame(f); };
+  requestAnimationFrame(f);
+}
+function vollAn(el){
+  const st = el.closest(".st"); if (!st || st.classList.contains("voll")) return;
+  const rs = st.getBoundingClientRect(), r = el.getBoundingClientRect(), k = rs.width / ST_B;
+  el._alt = { left: (r.left - rs.left) / k, top: (r.top - rs.top) / k, width: r.width / k, height: r.height / k };
+  for (let n = el; n.parentElement && n !== st; n = n.parentElement)
+    [...n.parentElement.children].forEach(c => { if (c !== n) c.classList.add("dz", "dz-weg"); });
+  st.classList.add("voll");
+  const a = el._alt;
+  Object.assign(el.style, { position: "absolute", margin: "0", aspectRatio: "auto", flex: "none",
+    left: a.left + "px", top: a.top + "px", width: a.width + "px", height: a.height + "px" });
+  el.classList.add("voll-ziel"); void el.offsetWidth;
+  el.classList.add("gross");
+  Object.assign(el.style, { left: "0px", top: "0px", width: ST_B + "px", height: ST_H + "px" });
+  nachziehen(el, ruhig ? 0 : 700);
+}
+function vollAus(el, sofort){
+  const st = el && el.closest(".st"); if (!st || !st.classList.contains("voll")) return;
+  const fertig = () => {
+    ["position","margin","aspectRatio","flex","left","top","width","height"].forEach(k => el.style[k] = "");
+    el.classList.remove("voll-ziel", "gross");
+    st.querySelectorAll(".dz").forEach(c => c.classList.remove("dz", "dz-weg"));
+    st.classList.remove("voll");
+    if (el.classList.contains("einbettung")) einbettungGroesse(el);
+    if (el.classList.contains("rahmen")) punkteAusrichten(el);
+  };
+  if (sofort || ruhig || !el._alt) return fertig();
+  el.classList.remove("gross");
+  const a = el._alt;
+  Object.assign(el.style, { left: a.left + "px", top: a.top + "px", width: a.width + "px", height: a.height + "px" });
+  st.classList.remove("voll");
+  st.querySelectorAll(".dz-weg").forEach(c => c.classList.remove("dz-weg"));
+  nachziehen(el, 650);
+  setTimeout(fertig, 650);
+}
+function detailZeigen(el){ if (!el) return; stoppen(); detail = el; detailGezeigt = true;
+  vollAn(el); aktuellesZiel = STLAGE[aktivSt] || weltRechteck(el);
+  document.body.classList.add("detail"); fliegen(passend(aktuellesZiel, 0.995)); $("#wo").textContent = basisText + " · Detail"; }
+function detailVerlassen(){ if (!detail || !aktivSt) return; blasenZu();
+  if (document.activeElement && document.activeElement.tagName === "IFRAME") { document.activeElement.blur(); buehne.focus({ preventScroll: true }); }
+  vollAus(detail); detail = null; document.body.classList.remove("detail");
+  aktuellesZiel = STLAGE[aktivSt]; fliegen(passend(aktuellesZiel)); $("#wo").textContent = basisText; }
+function weiter(){
+  if (!detail && DETAIL_IM_RUNDGANG && !detailGezeigt && rahmenVon(aktivSt)) return detailZeigen(rahmenVon(aktivSt));
+  if (anhangStart) { anhangStart = false; return anhangZu(0); }
+  if (bereichStart >= 0) { const i = bereichStart; bereichStart = -1; return geheZu(i); }
+  anhangPos >= 0 ? anhangZu(anhangPos + 1) : geheZu(pos + 1);
+}
+function zurueck(){ if (detail) return detailVerlassen(); anhangStart = false; bereichStart = -1; anhangPos >= 0 ? anhangZu(anhangPos - 1) : geheZu(pos - 1); }
+function zuBereich(id){
+  const b = bereichVon(id); if (!b) return;
+  anhangStart = false; bereichStart = -1;
+  if (b.anhang) { anhangPos = -1; anhangStart = true; return zeigen(LAGE[id], null, `${b.name} · ${b.unter}`, id); }
+  const i = RUNDGANG.indexOf("bereich:" + id); if (i >= 0) return geheZu(i);
+  const erstes = RUNDGANG.findIndex(x => stVon(x) && stVon(x).bereich === id); if (erstes < 0) return;
+  bereichStart = erstes; zeigen(LAGE[id], null, `${b.name} · ${b.unter}`, id);
+}
+function zuStation(id){
+  const s = stVon(id); if (!s) return;
+  if (istAnhang(s) && RUNDGANG.indexOf(id) < 0) { const i = ANHANG().indexOf(s); return i >= 0 ? anhangZu(i) : zuBereich(s.bereich); }
+  const i = RUNDGANG.indexOf(id); if (i >= 0) geheZu(i);
+}
+function ankommen(id){
+  const el = welt.querySelector(`.st[data-id="${id}"]`); if (!el) return;
+  el.classList.add("aktiv");
+  el.querySelectorAll(".zs-inhalt,.zs-unten").forEach(f => { void f.offsetWidth; f.classList.remove("vorher"); });
+  if (!ruhig) el.querySelectorAll(".wert[data-num]").forEach(hochzaehlen);
+}
+function hochzaehlen(w){
+  const ziel = parseFloat(w.dataset.num.replace(",", ".")), dez = (w.dataset.num.split(",")[1] || "").length, t0 = performance.now();
+  const f = now => { const t = Math.min(1, (now - t0) / 1300), k = 1 - Math.pow(1 - t, 3);
+    w.textContent = w.dataset.pre + (ziel * k).toFixed(dez).replace(".", ",") + w.dataset.post; if (t < 1) requestAnimationFrame(f); };
+  requestAnimationFrame(f);
+}
+function notizZeigen(id){ const s = id && stVon(id);
+  $("#notiz").innerHTML = s && s.notiz ? `<b>Notiz zu ${NR[s.id]}:</b> ${fmt(s.notiz)}` : "<i>Keine Notiz.</i>"; }
+function reserveUmschalten(){
+  if (detail) detailVerlassen();
+  const war = aktivSt; reserveAus = !reserveAus; bauen();
+  $("#knopf-reserve").setAttribute("aria-pressed", String(reserveAus));
+  $("#knopf-reserve").textContent = reserveAus ? "Reserve aus" : "Reserve";
+  if (anhangPos >= 0) { const i = ANHANG().findIndex(s => s.id === war); return i >= 0 ? anhangZu(i) : zuBereich(BEREICHE.find(b => b.anhang).id); }
+  geheZu(pos);
+}
+
+/* ---------- Eingaben ---------- */
+/* Alle Tasten laufen hier durch: direkt aus dem Rundgang und weitergereicht aus eingebetteten Bausteinen. */
+function taste(ev){
+  if (ev.metaKey || ev.ctrlKey || ev.altKey) return;
+  const k = ev.key;
+  /* Umschalt+Pfeil gehört dem Präsentations-Baukasten (nächster Baustein), nicht dem Rundgang. */
+  if (ev.shiftKey && k.startsWith("Arrow")) return;
+  if (["ArrowRight"," ","PageDown","Enter"].includes(k)) { ev.preventDefault(); weiter(); }
+  else if (["ArrowLeft","PageUp","Backspace"].includes(k)) { ev.preventDefault(); zurueck(); }
+  else if (k === "Escape" && blaseOffen()) blasenZu();
+  else if (k === "Escape" && detail) detailVerlassen();
+  else if (k === "Escape" || k === "o" || k === "O") { $("#hilfe").classList.remove("an"); zeigen(GANZ, null, `${W.ganzes} · Überblick`, null); }
+  else if (k === "ArrowDown") { ev.preventDefault(); if (!detail) detailZeigen(rahmenVon(aktivSt)); }
+  else if (k === "ArrowUp") { ev.preventDefault(); detailVerlassen(); }
+  else if (k === "r" || k === "R") { if (detail) detailVerlassen(); else anhangPos >= 0 ? anhangZu(anhangPos) : geheZu(pos); }
+  else if (/^[1-9]$/.test(k) && BEREICHE[+k - 1]) zuBereich(BEREICHE[+k - 1].id);
+  else if (k === "f" || k === "F") { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {}); }
+  else if (k === "b" || k === "B" || k === ".") $("#schwarz").classList.toggle("an");
+  else if (k === "n" || k === "N") $("#notiz").classList.toggle("an");
+  else if (k === "a" || k === "A") reserveUmschalten();
+  else if (k === "m" || k === "M") document.body.classList.toggle("sauber");
+  else if (k === "h" || k === "H" || k === "?") $("#hilfe").classList.toggle("an");
+  else if (k === "p" || k === "P") { mitNotizen = ev.shiftKey; window.print(); }
+}
+document.addEventListener("keydown", taste);
+/* Tastenbrücke: Ein eingebetteter Baustein, der die Tastatur hat, schickt seine Tasten mit
+   postMessage({rundgang:"taste", key, shift}). Das geht auch beim Öffnen per Doppelklick. */
+addEventListener("message", ev => {
+  const d = ev.data; if (!d || d.rundgang !== "taste" || typeof d.key !== "string") return;
+  if (![...welt.querySelectorAll("iframe")].some(f => f.contentWindow === ev.source)) return;
+  taste({ key: d.key, shiftKey: !!d.shift, metaKey: false, ctrlKey: false, altKey: false, preventDefault(){} });
+});
+$("#knopf-hilfe").addEventListener("click", () => $("#hilfe").classList.toggle("an"));
+$("#knopf-reserve").addEventListener("click", reserveUmschalten);
+$("#schwarz").addEventListener("click", () => $("#schwarz").classList.remove("an"));
+/* Raumcode in einer Station eingeben: Adresse um ?raum= ergänzen, Position behalten. */
+document.addEventListener("submit", ev => {
+  const form = ev.target.closest(".eb-raum-form"); if (!form) return;
+  ev.preventDefault();
+  const code = form.raum.value.trim(); if (!code) return;
+  const q = new URLSearchParams(location.search); q.set("raum", code);
+  location.href = location.pathname + "?" + q + location.hash;
+});
+document.addEventListener("keydown", ev => { if (ev.target.closest && ev.target.closest(".eb-raum-form")) ev.stopPropagation(); }, true);
+$("#plan").addEventListener("click", ev => { const id = ev.target.dataset && ev.target.dataset.id; if (id) zuBereich(id); });
+buehne.addEventListener("scroll", () => { buehne.scrollLeft = 0; buehne.scrollTop = 0; });
+
+let zug = null;
+buehne.addEventListener("pointerdown", ev => { stoppen(); zug = { x: ev.clientX, y: ev.clientY, bewegt: false }; buehne.setPointerCapture(ev.pointerId); });
+buehne.addEventListener("pointermove", ev => {
+  if (!zug) return; const dx = ev.clientX - zug.x, dy = ev.clientY - zug.y;
+  if (!zug.bewegt && Math.hypot(dx, dy) < 6) return;
+  zug.bewegt = true; buehne.classList.add("zieht");
+  cam.x -= dx / cam.s; cam.y -= dy / cam.s; zug.x = ev.clientX; zug.y = ev.clientY; anwenden();
+});
+buehne.addEventListener("pointerup", ev => {
+  buehne.classList.remove("zieht"); const war = zug; zug = null;
+  if (!war || war.bewegt) return;
+  const el = document.elementFromPoint(ev.clientX, ev.clientY); if (!el) return;
+  if (el.closest(".eb-raum-form")) { const i = el.closest(".eb-raum-form").querySelector("input"); if (el.tagName !== "BUTTON") i.focus(); else el.click(); return; }
+  const st = el.closest(".st"), aktiv = st && st.classList.contains("aktiv");
+  const link = el.closest("a[href]");
+  if (link && aktiv) { window.open(link.href, "_blank", "noopener"); return; }
+  const zoom = el.closest(".zoombar"), punkt = el.closest(".punkt"), karte = el.closest(".hat-karte"), bereich = el.closest(".bereich");
+  if (el.closest(".blase.an") || el.closest(".rkarte.an")) return blasenZu();
+  if (karte && aktiv) { const war2 = karte.classList.contains("offen"); blasenZu();
+    if (!war2) { karte.classList.add("offen"); const z = st.querySelector(`.rkarte[data-karte="${karte.dataset.karte}"]`); z && z.classList.add("an"); } return; }
+  if (punkt && aktiv) { const war2 = punkt.classList.contains("offen"); blasenZu();
+    if (!war2) { punkt.classList.add("offen"); const z = punkt.parentElement.querySelector(`.blase[data-nr="${punkt.dataset.nr}"]`); z && z.classList.add("an"); }
+    if (!detail && zoom) detailZeigen(zoom); return; }
+  if (zoom && aktiv) return detail === zoom ? detailVerlassen() : detailZeigen(zoom);
+  if (st) return aktiv ? weiter() : zuStation(st.dataset.id);
+  if (bereich) zuBereich(bereich.dataset.id);
+});
+buehne.addEventListener("wheel", ev => {
+  ev.preventDefault(); stoppen();
+  const r = buehne.getBoundingClientRect(), mx = ev.clientX - r.left - bw()/2, my = ev.clientY - r.top - bh()/2;
+  const wx = cam.x + mx / cam.s, wy = cam.y + my / cam.s;
+  cam.s = Math.min(3, Math.max(0.01, cam.s * Math.exp(-ev.deltaY * (ev.ctrlKey ? 0.01 : 0.0015))));
+  cam.x = wx - mx / cam.s; cam.y = wy - my / cam.s; anwenden();
+}, { passive: false });
+addEventListener("resize", () => { if (aktuellesZiel) { cam = passend(aktuellesZiel); anwenden(); } });
+
+/* ---------- Druckfassung: P = Abgabe, Umschalt+P = mit Sprechernotizen ---------- */
+let mitNotizen = false;
+const seiteVon = (id, klasse = "seite") => { const s = stVon(id), b = bereichVon(s.bereich), src = welt.querySelector(`.st[data-id="${id}"]`);
+  return src ? `<div class="${klasse}" style="--flaeche:${b.farbe || "#fff"}">${src.outerHTML.replace(/style="left:[^;]*;top:[^;]*;/, 'style="')}</div>` : ""; };
+function anhangSeiten(s){
+  /* Was man im PDF nicht anklicken kann, kommt als Tabelle hinter die Station. */
+  const seite = (titel, inhalt) => `<div class="seite"><div class="st aktiv"><div class="st-ueber">zu ${W.nrWort} ${NR[s.id]}</div><h2 class="st-titel">${fmt(titel)}</h2><div class="st-inhalt">${inhalt}</div></div></div>`;
+  let html = "";
+  if ((s.punkte || []).some(p => p && p.x != null)) html += seite(s.titel + ": alle Punkte", tabelle(["Wer", "Worum es geht", "Details"],
+    s.punkte.map(p => [`<b>${nurText(p.name)}</b>${p.marke ? " · " + nurText(p.marke) : ""}`, nurText(p.text), Object.entries(p.klein || {}).map(([k,v]) => k + ": " + nurText(v)).join(" · ")])));
+  if (s.typ === "zeitstrahl") { const z = []; s.spuren.forEach(sp => (sp.balken || []).forEach(b => b.karte && z.push([nurText(sp.name), `${b.von}–${b.bis}`, nurText(b.karte.titel || b.text), (b.karte.tun || []).map(nurText).join(" · "), nurText(b.karte.wer) + " · " + nurText(b.karte.ergebnis)])));
+    if (z.length) html += seite(s.titel + ": die Karten im Einzelnen", tabelle(["Spur", "Monate", "Was", "Was geschieht", "Mit wem · Woran man es merkt"], z)); }
+  return html;
+}
+addEventListener("beforeprint", () => {
+  if (detail) { vollAus(detail, true); detail = null; document.body.classList.remove("detail"); }
+  const d = $("#druck");
+  if (mitNotizen){
+    const reihe = [...RUNDGANG.filter(x => stVon(x)), ...ANHANG().map(s => s.id).filter(id => !RUNDGANG.includes(id))];
+    d.innerHTML = reihe.map(id => { const s = stVon(id), b = bereichVon(s.bereich);
+      return `<div class="seite notiz-seite"><div class="ns-bild"><div class="ns-skal">${seiteVon(id)}</div></div>
+        <div class="ns-text"><div class="ns-kopf">${NR[id]} · ${fmt(b.name)}</div><h3>${fmt(s.titel)}</h3>
+        <div class="ns-notiz">${s.notiz ? fmt(s.notiz) : '<span class="ns-leer">Noch keine Notiz hinterlegt.</span>'}</div></div></div>`; }).join("");
+  } else {
+    const reihe = [...RUNDGANG.filter(x => stVon(x) && !istAnhang(stVon(x))), ...STATIONEN.filter(s => istAnhang(s) && s.pdf).map(s => s.id)];
+    d.innerHTML = reihe.map(id => seiteVon(id) + anhangSeiten(stVon(id))).join("");
+  }
+  d.querySelectorAll(".wert[data-ende]").forEach(w => w.innerHTML = fmt(w.dataset.ende));
+  d.querySelectorAll(".zs-inhalt,.zs-unten").forEach(f => f.classList.remove("vorher"));
+  d.querySelectorAll(".rkarte.an").forEach(k => k.classList.remove("an"));
+  d.querySelectorAll(".st").forEach(x => x.classList.add("aktiv"));
+});
+addEventListener("afterprint", () => { $("#druck").innerHTML = ""; mitNotizen = false; });
+
+/* ---------- Prüfung: in der Konsole pruefen() aufrufen (oder scripts/pruefe_rundgang.py) ---------- */
+function pruefen(){
+  const erg = { ueberlauf: [], stimme: [], klammern: [], fehlend: [], einheit: [] };
+  const einheitRe = /\d[\d.,]* (%|€|\$|Mio\.|Mrd\.|Monate?n?|Jahren?|Wochen?|Tagen?|km|Min\.|Std\.)/g;
+  welt.querySelectorAll(".rkarte").forEach(k => k.style.display = "block");
+  welt.querySelectorAll(".st[data-id]").forEach(st => {
+    const id = st.dataset.id;
+    [st, ...st.querySelectorAll("*")].forEach(el => {
+      if (el.closest(".rkarte") && !el.classList.contains("rkarte")) return;
+      if (el.scrollHeight > el.clientHeight + 2 && el.clientHeight > 0 && ["hidden","clip","auto"].includes(getComputedStyle(el).overflowY))
+        erg.ueberlauf.push(`${id}: ${el.className || el.tagName} (${el.scrollHeight - el.clientHeight} px)`);
+    });
+    const inh = st.querySelector(".st-inhalt");
+    if (inh && inh.scrollHeight > inh.clientHeight + 2) erg.ueberlauf.push(`${id}: Inhalt zu hoch (${inh.scrollHeight - inh.clientHeight} px)`);
+    const text = st.innerText;
+    if (STIMME && !STIMME_AUSNAHMEN.includes(id)){
+      const muster = STIMME === "ich" ? /\b(wir|uns|unser\w*)\b/gi : /\b(ich|mich|mir|mein\w*)\b/gi;
+      const m = text.match(muster); if (m) erg.stimme.push(`${id}: ${[...new Set(m)].join(", ")}`);
+    }
+    const k = st.querySelectorAll(".ph,.vs").length; if (k) erg.klammern.push(`${id}: ${k}`);
+    /* Zahl und Einheit dürfen nicht auf zwei Zeilen stehen (geschütztes Leerzeichen \u00a0 setzen) */
+    const lauf = document.createTreeWalker(st, NodeFilter.SHOW_TEXT); let tn;
+    while ((tn = lauf.nextNode())){ let m; einheitRe.lastIndex = 0;
+      while ((m = einheitRe.exec(tn.textContent))){ const r = document.createRange(); r.setStart(tn, m.index); r.setEnd(tn, m.index + m[0].length);
+        const tops = new Set([...r.getClientRects()].filter(x => x.width > 0).map(x => Math.round(x.top / 4)));
+        if (tops.size > 1) erg.einheit.push(`${id}: „${m[0]}“`); } }
+  });
+  welt.querySelectorAll(".rkarte").forEach(k => k.style.display = "");
+  RUNDGANG.forEach(x => { if (x !== "ganzes" && !x.startsWith("bereich:") && !stVon(x)) erg.fehlend.push(x); });
+  return erg;
+}
+window.pruefen = pruefen;
+
+
+/* ---------- Intro-Video: läuft vor der Titelstation, blendet am Ende in den Titel über. Taste V zeigt es erneut. ---------- */
+const intro = $("#intro"), introVideo = $("#intro-video");
+let introAktiv = false;
+if (introVideo && INTRO_VIDEO) introVideo.src = INTRO_VIDEO;
+function introZeigen(){
+  if (!introVideo || !INTRO_VIDEO) return;
+  introAktiv = true; intro.hidden = false; intro.classList.remove("weg", "laeuft");
+  try { introVideo.currentTime = 0; } catch(_) {}
+}
+function introStarten(){ intro.classList.add("laeuft"); const v = introVideo.play(); if (v && v.catch) v.catch(() => intro.classList.remove("laeuft")); }
+function introEnde(){
+  if (!introAktiv) return; introAktiv = false;
+  intro.classList.add("weg");
+  setTimeout(() => { intro.hidden = true; introVideo.pause(); }, 1700);
+}
+introVideo && introVideo.addEventListener("ended", introEnde);
+intro.addEventListener("click", () => { if (!introAktiv) return; introVideo.paused ? introStarten() : introVideo.pause(); });
+addEventListener("keydown", ev => {
+  if (!introAktiv) { if (INTRO_VIDEO && (ev.key === "v" || ev.key === "V") && !ev.metaKey && !ev.ctrlKey) { ev.preventDefault(); ev.stopImmediatePropagation(); geheZu(0); introZeigen(); } return; }
+  ev.preventDefault(); ev.stopImmediatePropagation();
+  if (ev.key === "Escape" || ev.key === "ArrowRight" || ev.key === "PageDown") return introEnde();
+  if (ev.key === " " || ev.key === "Enter") introVideo.paused ? introStarten() : introVideo.pause();
+}, true);
+
+/* ---------- Start ---------- */
+$("#leit").textContent = nurText(GANZES.leitsatz);
+$("#hilfe-bereiche").textContent = BEREICHE.map(b => nurText(b.name)).join(" · ");
+document.title = nurText(GANZES.titel) + " · " + W.weg;
+bauen();
+const start = parseInt((location.hash || "").slice(1), 10);
+cam = passend(GANZ); anwenden();
+if (Number.isInteger(start)) { cam = passend(zielRechteck(RUNDGANG[Math.max(0, Math.min(RUNDGANG.length - 1, start))])); anwenden(); geheZu(start); }
+else geheZu(0);
+if (!Number.isInteger(start) || start === 0) introZeigen();
+</script>
+</body>
+</html>

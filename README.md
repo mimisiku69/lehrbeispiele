@@ -11,13 +11,14 @@ Interaktive Seiten, mit denen ich in Trainings KI-Grundlagen greifbar mache. Die
 | [Fehlermatrix](fehlermatrix-regler.html) | Ein Spam-Filter mit einstellbarer Schwelle. Fehlalarme und übersehene Fälle hängen sichtbar voneinander ab. |
 | [Wortwolke: Welches Sprichwort wird gesucht?](wortwolke-sprichwort.html) | Ein Rätsel zum Einstieg: Jede Verbindung trägt eine Wahrscheinlichkeit. Wer immer den höchsten Wert wählt, findet das Sprichwort. So schreibt ein Sprachmodell Wort für Wort weiter, ohne zu verstehen. |
 | [Das selbstlernende Skill-Betriebssystem](skill-betriebssystem.html) | Meine eigene Skill-Architektur für die Arbeit mit KI-Agenten: Ebenen, gemeinsamer Bauplan und ein eigenes Gedächtnis je Skill, das Fehler nicht zweimal passieren lässt. Ein Zoom-Rundgang mit impress.js. |
+| [Langdock im Rundgang](langdock-rundgang/) | Die KI-Plattform Langdock als Flughafen: Idee, Tarife, Sicherheit, Vergleich mit ChatGPT, Copilot, Claude und Gemini, Administration und Start-Checkliste. Stand Dezember 2026, mit Quellen. Als [PDF](langdock-rundgang/langdock-rundgang.pdf). |
 
 ## Wie die Seiten gebaut sind
 
 - Jede Seite ist eine einzelne HTML-Datei, ohne Build-Schritt und ohne Server.
 - Gebaut habe ich sie mit KI-gestütztem, agentischem Programmieren. Inhalt, Didaktik und Prüfung liegen bei mir.
 - Barrierearm angelegt: deutsche Sprachauszeichnung, Tastaturbedienung und Beschriftungen für Screenreader.
-- Die Zahlenbeispiele sind erfunden und dienen nur der Veranschaulichung.
+- Die Zahlenbeispiele in den Übungsseiten sind erfunden. Im Langdock-Rundgang stammen die Zahlen aus Quellen, die im Anhang stehen.
 
 ## Kontakt
 
