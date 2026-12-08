@@ -2,7 +2,7 @@
 
 Interaktive Seiten, mit denen ich in Trainings KI-Grundlagen greifbar mache. Die Teilnehmenden probieren selbst aus, statt Folien zu lesen.
 
-**Live ansehen:** https://mimisiku69.github.io/ki-erklaerseiten/
+**Live ansehen:** https://mimisiku69.github.io/lehrbeispiele/
 
 | Seite | Worum es geht |
 |---|---|
