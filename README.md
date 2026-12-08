@@ -1,4 +1,4 @@
-# KI-Erklärseiten
+# Lehrbeispiele
 
 Interaktive Seiten, mit denen ich in Trainings KI-Grundlagen greifbar mache. Die Teilnehmenden probieren selbst aus, statt Folien zu lesen.
 
